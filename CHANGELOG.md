@@ -1,5 +1,40 @@
 # Changelog
 
+## 2.6.2 — 2026-12-03 — reviewer model moved to gpt-6.2-sol
+
+Both runners now pass `-m gpt-6.2-sol` (`CODEX_MODEL` in
+`bin/runner_shared.py`). Verified on **Codex 0.173.0**, which lists the
+model; older releases were not checked. Reasoning effort still comes from
+`~/.codex/config.toml`.
+
+**Why: the 2.6.1 known-answer A/B, rerun.** The same 5,497-line diff, intent,
+three forced lenses (senior-dev, security, qa) and effort `high` as 2.6.1, on
+the same Team account, Codex 0.173.0, both arms run back to back on
+2026-12-03 with no other Codex work in either window. The incumbent was
+rerun too, so the two arms differ only in the model:
+
+| | gpt-6.1-sol | gpt-6.2-sol |
+|---|---|---|
+| Known real findings caught | 5 of 7 | 5 of 7 (a different five) |
+| Known false positive raised | no | no |
+| Further real defect (copy reads after commit) | yes | yes |
+| Wall time | 157 s | 90 s |
+| 5-hour window used | 11 points | about 1 point |
+| Weekly window used | 1 point | 1 point |
+| Tokens (three lenses) | ~0.81 M | ~0.33 M |
+
+Each `gpt-6.2-sol` lens made one model call (about 108 k tokens: the diff and
+prompt) and opened no repository files; two `gpt-6.1-sol` lenses used the
+file tools and re-sent context across turns. 6.2 alone caught the tour step
+whose target is missing; 6.1 alone caught the no-block banner persisting
+through a reload. Both missed the "Matched" vs "Updated" label.
+
+**Noise.** The 6.1 arm scored 4 of 7 and used 7 points on 2026-11-10, and
+5 of 7 and 11 points today, so treat one run per model as indicative.
+`used_percent` is whole points; the token counts are the steadier signal.
+Watch the next real passes for misses that need context outside the diff,
+since 6.2 did not read beyond it here.
+
 ## 2.6.1 — 2026-11-10 — reviewer model moved to gpt-6.1-sol
 
 Both runners now pass `-m gpt-6.1-sol` (`CODEX_MODEL` in
