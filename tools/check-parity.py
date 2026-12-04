@@ -235,6 +235,28 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
      [r"failed lens after retry is skipped for streak purposes"]),
     ("component-threshold-literal", "the threshold is a literal in each SKILL.md",
      [r"the cluster threshold, \d+,"]),
+    # --- loop economy (2.7.0): lens skip is guidance only, in both skills ----
+    # The four principles of docs/loop-economy-playbook-2026-12-04.md §1. The
+    # other two moves (follow-up accepted risk, size note) are iterate-review
+    # only; tools/check-loop-economy.py pins them, and FORBIDDEN below keeps
+    # them out of iterate-plan.
+    ("economy-playbook-section", "a Loop economy playbook section the checkpoint points to",
+     [r"## loop economy - moves the editor may recommend",
+      r"\(#loop-economy--moves-the-editor-may-recommend\)",
+      r"recommendations, never rules: nothing here auto-applies"]),
+    ("economy-lens-skip-p1", "lens skip: only after two consecutive approvals",
+     [r"only after that lens has approved on two consecutive passes in which it ran"]),
+    ("economy-lens-skip-p2", "lens skip: ask first, get a clear yes",
+     [r"ask the human first and get a clear yes\. never skip on your own, and silence isn't a yes"]),
+    ("economy-lens-skip-p3", "lens skip: check changes since last approval before every narrowed pass",
+     [r"before every narrowed pass, look at what has changed since that lens last approved",
+      r"run normal selection instead",
+      r"normal selection for the upcoming pass minus only the agreed lens"]),
+    ("economy-lens-skip-p4", "lens skip: a normal-selection pass before recommending Converge",
+     [r"run a normal-selection pass before you recommend converge\. the human's checkpoint choices are unchanged"]),
+    ("economy-lens-skip-unenforced", "lens skip is unenforced and untracked",
+     [r"unenforced and untracked"]),
+
     # --- simplification card (simplification gate Phase 1, §3/§4) ---------
     ("card-sixth-moment", "the simplification card is the sixth named human-judgment moment",
      [r"six named human-judgment moments", r"simplification card - the sixth named human-judgment moment"]),
@@ -358,6 +380,11 @@ FORBIDDEN: list[tuple[str, str, dict[str, list[str]]]] = [
      {"iterate-plan": [], "iterate-review": [r"split the plan", r"split-plan"]}),
     ("accept-risk-not-on-plan-card", "iterate-plan's simplification card does not offer accept-the-risk",
      {"iterate-plan": [r"accept the risk when the posture permits"], "iterate-review": []}),
+    ("follow-up-ar-iterate-review-only", "accepted risk with a follow-up is iterate-review only",
+     {"iterate-plan": [r"follow-up <ref", r"follow-up card:"], "iterate-review": []}),
+    ("size-note-iterate-review-only", "the size note and its loop halt are iterate-review only",
+     {"iterate-plan": [r"size advisory:", r"size note first, when due", r"split intent:"],
+      "iterate-review": []}),
 ]
 
 

@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Pin iterate-review's skill-specific loop-economy rules (2.7.0).
+
+`tools/check-parity.py` covers what BOTH loop skills must say, including the
+lens-skip guidance's four principles. Two loop-economy moves exist only in
+`iterate-review` (accepted risk with a follow-up, and the size note at the
+checkpoint), so parity can't pin them. This checker does, using the same
+markdown normalisation as check-parity so formatting never matters. It also
+checks that their worked examples exist.
+
+Like check-parity, it's a drift alarm, not a proof: it checks that each rule
+is stated, not that it's stated correctly.
+
+Plan: docs/loop-economy-playbook-2026-12-04.md (Phase 0).
+
+Usage:
+    tools/check-loop-economy.py
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILL = os.path.join(REPO, "iterate-review", "SKILL.md")
+MERGE = os.path.join(REPO, "iterate-review", "examples", "merge")
+
+# (rule id, description, patterns that must ALL appear in normalised text)
+RULES: list[tuple[str, str, list[str]]] = [
+    # --- move 2: accepted risk with a follow-up ---------------------------
+    ("followup-is-accepted-risk", "a deferral is an ordinary accepted risk, lifecycle unchanged",
+     [r"is an accepted risk, not a new disposition",
+      r"accepted-risk \(ar-<n>, follow-up <ref>\)",
+      r"lifecycle applies unchanged"]),
+    ("followup-template", "the pass-log disposition template admits the follow-up form",
+     [r"accepted-risk \(ar-<n>\[, follow-up <ref \| tbd>\]\)"]),
+    ("followup-one-edit", "draft body and reference written in the disposition, in one edit",
+     [r"title, repro, and suggested scope \(xs or s\)",
+      r"in the disposition itself, in one edit"]),
+    ("followup-card-shows", "the existing confirmation card shows the draft and reference",
+     [r"the existing accepted-risk confirmation card shows them",
+      r"same four options, same outcomes, nothing gated on the reference"]),
+    ("followup-never-files", "the skill never files anything",
+     [r"the skill never files anything"]),
+    ("followup-later-ref", "a later reference goes in the current open pass, never a sealed block",
+     [r"current open pass's ### decision cards entry",
+      r"never by editing a sealed \[historical\] block"]),
+    ("followup-xs-s-only", "no deferral when the fix can't honestly be scoped XS/S",
+     [r"can't honestly be scoped xs or s"]),
+
+    # --- move 3: size note -------------------------------------------------
+    ("size-count", "counts the summary's reviewed lines, captured shown alongside",
+     [r"diff_lines\.reviewed", r"diff_lines\.original shown alongside"]),
+    ("size-when", "first checkpoint whose own pass is over 3,000, no earlier note",
+     [r"first checkpoint whose own pass reviewed more than 3,000 lines",
+      r"at most once per review"]),
+    ("size-first-line", "first line of the hand-back, before any card or question",
+     [r"first line of the checkpoint hand-back, before any card or question",
+      r"non-convergence stall card included"]),
+    ("size-resume-reuse", "a note on the current open pass is reused, not rewritten",
+     [r"is reused when the resumed checkpoint is rendered"]),
+    ("size-once-exempt", "--once leaves the note available and carries nothing forward",
+     [r"--once pass \(no checkpoint\) leaves the note available and doesn't carry its count forward"]),
+    ("size-no-new-card", "decided by the ordinary checkpoint choice",
+     [r"decided by the ordinary checkpoint choice - no new card or option"]),
+    ("size-split-intent", "split intent through either Abort path records the line; other Aborts don't",
+     [r"split intent: phasing plan to start via /create-plan",
+      r"the stall card's abort",
+      r"an abort for any other reason records no such line"]),
+    ("size-loop-halt", "the size note halts loop mode, iterate-review only",
+     [r"size note \(iterate-review only - not a shared guardrail\)",
+      r"loop auto-continue checks this first"]),
+    ("size-checkpoint-step", "step 14 opens with the size-note rule",
+     [r"size note first, when due"]),
+
+    # --- no new machinery ---------------------------------------------------
+    ("still-six-cards", "no new card type: still six named human-judgment moments",
+     [r"six named human-judgment moments"]),
+    ("parity-scoped", "the parity statement scopes the loop-economy moves out",
+     [r"loop mode \+ the shared guardrails",
+      r"iterate-review-only and outside the parity contract"]),
+]
+
+# Phrases that must NOT appear: new card counts or enforcement wording.
+FORBIDDEN: list[tuple[str, str, list[str]]] = [
+    ("no-seventh-card", "no seventh named human-judgment moment",
+     [r"seven named human-judgment moments", r"seventh named human-judgment moment"]),
+    ("no-skip-flag", "no lens-skip runner flag",
+     [r"--skip-lenses"]),
+]
+
+FIXTURES: list[tuple[str, list[str]]] = [
+    ("07-follow-up-accepted-risk",
+     [r"what a wrong result looks like", r"accepted-risk \(ar-3, follow-up tbd\)",
+      r"follow-up reference:"]),
+    ("08-size-note",
+     [r"what a wrong result looks like", r"size advisory:", r"split intent:"]),
+]
+
+
+def normalise(text: str) -> str:
+    text = text.replace("*", "").replace("`", "")
+    text = text.replace("—", "-").replace("–", "-").replace("≥", ">=")
+    text = re.sub(r"\s+", " ", text)
+    return text.lower()
+
+
+def main() -> int:
+    if not os.path.exists(SKILL):
+        print(f"error: {SKILL} not found", file=sys.stderr)
+        return 2
+    with open(SKILL, encoding="utf-8") as fh:
+        norm = normalise(fh.read())
+
+    failed: list[str] = []
+    width = max(len(r[0]) for r in RULES + FORBIDDEN)
+    print("loop economy (iterate-review only)")
+    for rule_id, desc, pats in RULES:
+        missing = [p for p in pats if not re.search(p, norm)]
+        print(f"  {'OK     ' if not missing else 'MISSING'}  {rule_id:<{width}}  {desc}")
+        for p in missing:
+            print(f"           -> no match for {p!r}")
+        if missing:
+            failed.append(rule_id)
+
+    print("\nforbidden phrases (must be absent)")
+    for rule_id, desc, pats in FORBIDDEN:
+        hits = [p for p in pats if re.search(p, norm)]
+        print(f"  {'OK     ' if not hits else 'PRESENT'}  {rule_id:<{width}}  {desc}")
+        for p in hits:
+            print(f"           -> matched {p!r}")
+        if hits:
+            failed.append(rule_id)
+
+    print("\nworked examples")
+    for name, pats in FIXTURES:
+        path = os.path.join(MERGE, name, "expected-merge.md")
+        if not os.path.exists(path):
+            print(f"  MISSING  {name}: {path} not found")
+            failed.append(name)
+            continue
+        with open(path, encoding="utf-8") as fh:
+            fx = normalise(fh.read())
+        missing = [p for p in pats if not re.search(p, fx)]
+        print(f"  {'OK     ' if not missing else 'MISSING'}  {name}")
+        for p in missing:
+            print(f"           -> no match for {p!r}")
+        if missing:
+            failed.append(name)
+
+    print()
+    if failed:
+        print(f"FAILED ({len(failed)}): {', '.join(failed)}")
+        return 1
+    print(f"all {len(RULES) + len(FORBIDDEN) + len(FIXTURES)} loop-economy checks passed")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

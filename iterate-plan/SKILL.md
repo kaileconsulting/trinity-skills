@@ -1136,6 +1136,12 @@ performed by the runner, deterministically.
       is enough.
     - Recommend **Continue** otherwise. Never auto-decide convergence.
 
+    **Loop economy.** At each checkpoint, consider the playbook's one move
+    for plan review — lens-skip guidance — and suggest it when it applies,
+    with its reasons not to. See [Loop economy — moves the editor may
+    recommend](#loop-economy--moves-the-editor-may-recommend). It never
+    auto-applies.
+
     **Loop mode (opt-in).** If invoked with `--loop` / `--until-approve`, or if
     the user picks **(L)oop from here** at this checkpoint, auto-continue
     without prompting between passes — but **automate `Continue` only, never
@@ -1393,6 +1399,43 @@ pass exists iff its summary exists), `run.lock` (+ transient
 `run.lock.reclaim`) for exclusive scope ownership, and a `debug/` namespace
 for standalone `run-lens` output. Pruned at Converge (step 15) unless
 `--keep-state`; swept later by `prune-state --older-than` for abandoned runs.
+
+## Loop economy — moves the editor may recommend
+
+Moves that make loops converge faster and cheaper, drawn from six months of
+runs (`~/.codex/sessions` and pass logs, 2026-12-04). **They are
+recommendations, never rules: nothing here auto-applies.** Step 10's
+checkpoint points here. Plan review has **one** move, lens skip.
+`iterate-review`'s playbook also carries two code-review-only moves (an
+accepted risk with a follow-up, and a size note at the checkpoint); neither
+applies here — deferring a plan finding means moving it to Out of scope or a
+follow-up plan, which changes what the plan commits to, and a plan has no
+diff size to split.
+
+**Lens skip — guidance only.** You may suggest letting a settled lens sit
+out a pass or two (the existing `--lenses` flag), under four principles:
+1. Only after that lens has approved on two consecutive passes in which it
+   ran.
+2. Ask the human first and get a clear yes. Never skip on your own, and
+   silence isn't a yes.
+3. Before **every** narrowed pass, look at what has **changed since that
+   lens last approved** (folds, human edits, new trust-boundary work). If
+   any change touches that lens's area, or you can't tell what changed or
+   what normal selection would pick, run normal selection instead.
+   Otherwise `--lenses` is normal selection for the upcoming pass minus
+   only the agreed lens; if that leaves nothing, run normal selection.
+4. Run a normal-selection pass before you recommend Converge. The human's
+   checkpoint choices are unchanged.
+
+*Evidence:* in 11 loops where a lens approved twice in a row, that lens
+never raised an incorporated HIGH/MEDIUM afterwards. *Limit:* on giant
+loops no lens ever approved twice, so this helps ordinary loops finish, not
+giant ones. *When not to suggest it:* the lens hasn't approved twice
+running, or work still pending touches its area (principles 1 and 3). This
+is **unenforced and untracked** — no runner flag, card, gate or state; an
+agent that ignores it behaves exactly as today, since `--lenses` already
+exists. (A lens-skip mechanism was designed and dropped; see
+`docs/loop-economy-playbook-2026-12-04.md`, pass 10.)
 
 ## Pointers
 

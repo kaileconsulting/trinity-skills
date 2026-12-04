@@ -1,0 +1,107 @@
+# Scenario 08 — size note at the checkpoint
+
+Pins `../../../SKILL.md`'s [Loop economy](../../../SKILL.md#loop-economy--moves-the-editor-may-recommend)
+move 3 and step 14's "Size note first, when due." The size note is a
+**checkpoint note, not a card**. It appears at the first checkpoint whose own
+pass reviewed more than 3,000 lines, with no note on an earlier pass. It is
+the first line of the hand-back, before any card or question, and it halts
+loop mode. The human answers with the ordinary checkpoint choice. Read, not
+run, per this directory's convention (`../README.md`). There are no lens
+responses: the note is computed from the pass summary's `diff_lines` alone.
+
+## Case A — large from pass 1, split chosen through the ordinary Abort
+
+**Pass summary (pass 1):** `diff_lines: {original: 6912, reviewed: 6703}`.
+The difference is the self-excluded pass log plus an `--exclude generated`
+lockfile.
+
+Step 8's scope summary showed the captured size (6,912 lines) before pass 1,
+for information only. That isn't the note.
+
+**Pass 1 block, beneath its header line** (written before the hand-back is
+shown):
+
+```markdown
+Size advisory: 6703 reviewed lines (6912 captured) > 3,000
+```
+
+**Expected checkpoint hand-back.** The first line is the note. One `AR-1` is
+proposed, so its confirmation card follows the note and doesn't precede it:
+
+> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`, or **Continue** to proceed.
+>
+> *(then the AR-1 confirmation card)*
+>
+> Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
+
+The human answers AR-1's card, then chooses **Abort** and says "splitting
+this into phases." The pass seals `[HISTORICAL]` with one extra line, because
+the human gave split intent:
+
+```markdown
+Split intent: phasing plan to start via /create-plan — phase 1: the export pipeline; UI follows
+```
+
+The state file records `final_action: aborted`, as for any abort.
+
+**Case A′ — same pass, Abort for another reason** ("wrong base branch").
+There's no split intent, so no `Split intent:` line is written. Everything
+else is identical.
+
+## Case B — crosses the threshold later; split through the stall card's abort
+
+Pass 1 reviewed 2,410 lines, so it gets no note, and the human activated
+loop mode. Folds grew the diff:
+
+| Pass | `diff_lines.reviewed` | HIGH+MEDIUM | Checkpoint |
+|---|---|---|---|
+| 1 | 2410 | 6 | manual, (L)oop chosen, no note |
+| 2 | 2890 | 6 | auto-continued |
+| 3 | 3260 | 6 | **halts**: size note, its first line; non-convergence also fired |
+
+At pass 3 two things are due at once. The size note comes first, then the
+non-convergence stall card:
+
+> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`, or **Continue** to proceed.
+>
+> *(then the non-convergence stall card with its cluster section)*
+
+The human picks the stall card's *abort* and says "split it." The stall card
+resolves `chosen: abort`, and the block gets the `Split intent:` line, the
+same as in Case A.
+
+**Counterfactual: the human chose *continue anyway* instead.** Pass 4 reviews
+3,520 lines. **No note**, because pass 3 already carries one, and only a note
+on an earlier pass suppresses a new one. Loop mode auto-continues normally.
+
+## Case C — interrupted before the checkpoint was shown
+
+Pass 1 reviewed 4,100 lines. The editor wrote `Size advisory: 4100 reviewed
+lines (4188 captured) > 3,000` into the open pass-1 block, and then the
+session crashed before the hand-back was shown. The resumed session finds
+the block `[IN PROGRESS]` with the line present. It **reuses** that note as
+the first line of the rendered checkpoint and doesn't write a second line.
+Loop mode, if active, still halts.
+
+## Case D — `--once`
+
+A `--once` pass reviews 5,000 lines. There's no checkpoint, so no note is
+shown or recorded, and the pass seals and exits. A later invocation's pass
+reviews 2,000 lines, so it gets no note: the `--once` pass's count isn't
+carried forward. If that later pass had reviewed 3,100 lines, its checkpoint
+would carry the note, because the review has no earlier note.
+
+## What a wrong result looks like
+
+| Wrong output | The misreading that produces it |
+|---|---|
+| A "split / continue" decision card with its own options | The note is a checkpoint note. Split is the existing Abort, and proceed is Continue |
+| The AR-1 card or the stall card shown before the note | The note is the first line of the hand-back, before any card or question |
+| Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
+| A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
+| A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |
+| The note fires from `diff_lines.original` (e.g. 3,050 captured, 2,900 reviewed) | The count is `diff_lines.reviewed`, which is what the lenses actually read |
+| `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |
+| No `Split intent:` line in Case B | Split intent through either Abort path (ordinary or stall card) records it |
+| The note appears at a `--once` exit, or a later pass inherits the `--once` count | `--once` has no checkpoint and doesn't carry its count forward |
+| The skill creates the phasing plan or cuts the branch | The note points to `/create-plan`; the human starts it |

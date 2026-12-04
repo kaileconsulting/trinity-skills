@@ -576,9 +576,58 @@ def test_runners() -> None:
     cr.results.clear()
 
 
+# ---------------------------------------------------------------------------
+# check-loop-economy.py
+# ---------------------------------------------------------------------------
+
+def test_loop_economy() -> None:
+    le = load(os.path.join(TOOLS, "check-loop-economy.py"), "le")
+    real_skill, real_merge = le.SKILL, le.MERGE
+    with open(real_skill, encoding="utf-8") as fh:
+        text = fh.read()
+
+    rc = quiet(le.main)
+    record("loop-economy: baseline passes", rc == 0, f"exit {rc}")
+
+    tmp = tempfile.mkdtemp(prefix="loop-economy-")
+
+    def run_with(skill_text: str, merge_dir: str = real_merge):
+        path = os.path.join(tmp, "SKILL.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(skill_text)
+        le.SKILL, le.MERGE = path, merge_dir
+        try:
+            return loud(le.main)
+        finally:
+            le.SKILL, le.MERGE = real_skill, real_merge
+
+    rc, out = run_with(text.replace("The skill never files anything", "The skill files it"))
+    record("loop-economy: dropped never-files rule detected",
+           rc == 1 and "followup-never-files" in out)
+
+    rc, out = run_with(text.replace("first line of the checkpoint hand-back",
+                                    "last line of the checkpoint hand-back"))
+    record("loop-economy: size note moved off the first line detected",
+           rc == 1 and "size-first-line" in out)
+
+    rc, out = run_with(text + "\nseven named human-judgment moments\n")
+    record("loop-economy: a seventh card is rejected",
+           rc == 1 and "no-seventh-card" in out)
+
+    rc, out = run_with(text, os.path.join(tmp, "no-such-merge-dir"))
+    record("loop-economy: missing worked examples detected",
+           rc == 1 and "07-follow-up-accepted-risk" in out)
+
+    le.SKILL = os.path.join(tmp, "absent.md")
+    rc = quiet(le.main)
+    le.SKILL = real_skill
+    record("loop-economy: absent SKILL.md -> exit 2, not a pass", rc == 2, f"exit {rc}")
+
+
 def main() -> int:
     test_selection()
     test_parity()
+    test_loop_economy()
     test_examples()
     test_runners()
 
