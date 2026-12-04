@@ -250,10 +250,15 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
      [r"ask the human first and get a clear yes\. never skip on your own, and silence isn't a yes"]),
     ("economy-lens-skip-p3", "lens skip: check changes since last approval before every narrowed pass",
      [r"before every narrowed pass, look at what has changed since that lens last approved",
-      r"run normal selection instead",
-      r"normal selection for the upcoming pass minus only the agreed lens"]),
+      # the fallback must stay tied to BOTH of its triggers, and the
+      # empty-remainder fallback is checked on its own (pass-1 finding 6)
+      r"if any change touches that lens's area, or you can't tell what changed or what normal selection would pick, run normal selection instead",
+      r"normal selection for the upcoming pass minus only the agreed lens; if that leaves nothing, run normal selection"]),
     ("economy-lens-skip-p4", "lens skip: a normal-selection pass before recommending Converge",
      [r"run a normal-selection pass before you recommend converge\. the human's checkpoint choices are unchanged"]),
+    ("economy-narrowed-pass-continue", "after a narrowed pass the checkpoint recommends Continue with normal selection",
+     [r"after a narrowed pass \(a lens left out under the playbook's lens-skip guidance\), recommend continue with normal selection",
+      r"only a later normal-selection pass can carry the converge recommendation"]),
     ("economy-lens-skip-unenforced", "lens skip is unenforced and untracked",
      [r"unenforced and untracked"]),
 

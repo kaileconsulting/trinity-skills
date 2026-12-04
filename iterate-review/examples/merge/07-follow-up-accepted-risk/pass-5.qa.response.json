@@ -2,10 +2,10 @@
   "verdict": "REVISE",
   "findings": [
     {
-      "title": "Export job can read a stale org context after serialization",
+      "title": "Exports over ~100k rows now fail with a gateway timeout",
       "severity": "HIGH",
-      "description": "reports/export.ts:118 — the context check added in the last revision runs before `serializeRows()` awaits, so an org switch during a long export can stamp rows with the previous org's display name in the CSV header. Rows themselves are fetched by the original org id.",
-      "suggested_action": "Re-check the org context after serialization completes, or capture the display name with the org id up front.",
+      "description": "reports/export.ts:96 — the last revision buffers the whole result set before streaming so the CSV can be sorted in memory. For orgs with more than ~100k matching rows, serialization exceeds the 30s gateway limit and the request returns 504; those users cannot export the report at all. Smaller exports are unaffected.",
+      "suggested_action": "Move large exports off the request path (a background job that streams to storage and notifies on completion), or restore streaming without the in-memory sort.",
       "register_ref": null
     },
     {

@@ -370,6 +370,20 @@ def test_parity() -> None:
     record("parity: absent-from-both distinguished from a gap",
            rc == 1 and "MISSING FROM BOTH" in out and "PARITY GAP" not in out)
 
+    # Pass-1 finding 6: weakening principle 3's fallback conditions in one
+    # skill (keeping the bare "run normal selection instead") must be a gap.
+    cp.load = stripper("iterate-plan", "if any change touches that lens's area, or you can't tell what changed or what normal selection would pick, run normal selection instead")
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: weakened lens-skip fallback conditions -> gap",
+           rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
+
+    cp.load = stripper("iterate-review", "; if that leaves nothing, run normal selection")
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: dropped empty-remainder fallback -> gap",
+           rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
+
     cp.RULES = [("bogus", "d", [r"one codex call per selected lens",
                                 r"zzz-cannot-match-zzz"])]
     rc, out = loud(cp.main, [])
@@ -589,6 +603,11 @@ def test_loop_economy() -> None:
     rc = quiet(le.main)
     record("loop-economy: baseline passes", rc == 0, f"exit {rc}")
 
+    def failed_ids(out: str) -> set[str]:
+        """The ids on the checker's own FAILED summary line, nothing else."""
+        m = re.search(r"^FAILED \(\d+\): (.+)$", out, re.M)
+        return set(m.group(1).split(", ")) if m else set()
+
     tmp = tempfile.mkdtemp(prefix="loop-economy-")
 
     def run_with(skill_text: str, merge_dir: str = real_merge):
@@ -603,20 +622,20 @@ def test_loop_economy() -> None:
 
     rc, out = run_with(text.replace("The skill never files anything", "The skill files it"))
     record("loop-economy: dropped never-files rule detected",
-           rc == 1 and "followup-never-files" in out)
+           rc == 1 and "followup-never-files" in failed_ids(out))
 
     rc, out = run_with(text.replace("first line of the checkpoint hand-back",
                                     "last line of the checkpoint hand-back"))
     record("loop-economy: size note moved off the first line detected",
-           rc == 1 and "size-first-line" in out)
+           rc == 1 and "size-first-line" in failed_ids(out))
 
     rc, out = run_with(text + "\nseven named human-judgment moments\n")
     record("loop-economy: a seventh card is rejected",
-           rc == 1 and "no-seventh-card" in out)
+           rc == 1 and "no-seventh-card" in failed_ids(out))
 
     rc, out = run_with(text, os.path.join(tmp, "no-such-merge-dir"))
     record("loop-economy: missing worked examples detected",
-           rc == 1 and "07-follow-up-accepted-risk" in out)
+           rc == 1 and "07-follow-up-accepted-risk" in failed_ids(out))
 
     le.SKILL = os.path.join(tmp, "absent.md")
     rc = quiet(le.main)

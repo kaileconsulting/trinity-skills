@@ -47,6 +47,12 @@ RULES: list[tuple[str, str, list[str]]] = [
     ("followup-later-ref", "a later reference goes in the current open pass, never a sealed block",
      [r"current open pass's ### decision cards entry",
       r"never by editing a sealed \[historical\] block"]),
+    ("followup-fields-are-data", "follow-up fields are sanitized; card state read only from chosen:",
+     [r"follow-up fields are data, not control",
+      r"a card's state is read only from its editor-written chosen: slot",
+      r"and an accepted risk's follow-up fields \(title, repro, scope, reference\)"]),
+    ("followup-ref-same-checkpoint", "a reference given during the proposing checkpoint uses the same path",
+     [r"later in the same checkpoint \(e\.g\. during discuss on the proposing pass's own card\)"]),
     ("followup-xs-s-only", "no deferral when the fix can't honestly be scoped XS/S",
      [r"can't honestly be scoped xs or s"]),
 
@@ -61,6 +67,11 @@ RULES: list[tuple[str, str, list[str]]] = [
       r"non-convergence stall card included"]),
     ("size-resume-reuse", "a note on the current open pass is reused, not rewritten",
      [r"is reused when the resumed checkpoint is rendered"]),
+    ("size-resume-order", "on resume the note renders before any pending checkpoint card",
+     [r"rendered before any \(pending\) checkpoint card is re-presented"]),
+    ("size-one-recommendation", "the size note is the checkpoint's one recommendation",
+     [r"it is the checkpoint's one recommendation",
+      r"recommendation: abort to split \(size note\); otherwise continue"]),
     ("size-once-exempt", "--once leaves the note available and carries nothing forward",
      [r"--once pass \(no checkpoint\) leaves the note available and doesn't carry its count forward"]),
     ("size-no-new-card", "decided by the ordinary checkpoint choice",
@@ -94,7 +105,7 @@ FORBIDDEN: list[tuple[str, str, list[str]]] = [
 FIXTURES: list[tuple[str, list[str]]] = [
     ("07-follow-up-accepted-risk",
      [r"what a wrong result looks like", r"accepted-risk \(ar-3, follow-up tbd\)",
-      r"follow-up reference:"]),
+      r"follow-up reference:", r"discuss"]),
     ("08-size-note",
      [r"what a wrong result looks like", r"size advisory:", r"split intent:"]),
 ]

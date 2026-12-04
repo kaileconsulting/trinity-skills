@@ -32,7 +32,7 @@ proposed, so its confirmation card follows the note and doesn't precede it:
 >
 > *(then the AR-1 confirmation card)*
 >
-> Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
+> Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: Abort to split (size note); otherwise Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
 
 The human answers AR-1's card, then chooses **Abort** and says "splitting
 this into phases." The pass seals `[HISTORICAL]` with one extra line, because
@@ -83,6 +83,11 @@ the block `[IN PROGRESS]` with the line present. It **reuses** that note as
 the first line of the rendered checkpoint and doesn't write a second line.
 Loop mode, if active, still halts.
 
+**Variant: a card was pending too.** Suppose the crash came after the AR-1
+confirmation card's `(pending)` write as well. The resumed session renders
+the existing size note **first**, then re-presents the pending AR-1 card.
+The log still has exactly one `Size advisory:` line and one AR-1 card entry.
+
 ## Case D — `--once`
 
 A `--once` pass reviews 5,000 lines. There's no checkpoint, so no note is
@@ -97,6 +102,8 @@ would carry the note, because the review has no earlier note.
 |---|---|
 | A "split / continue" decision card with its own options | The note is a checkpoint note. Split is the existing Abort, and proceed is Continue |
 | The AR-1 card or the stall card shown before the note | The note is the first line of the hand-back, before any card or question |
+| On resume (Case C variant), the pending AR-1 card is re-presented before the note | The resume path renders an existing note before re-presenting any pending checkpoint card |
+| The summary line says `Recommendation: Continue` under a split recommendation | The size note is the checkpoint's one recommendation: `Abort to split (size note); otherwise Continue` |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
 | A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |

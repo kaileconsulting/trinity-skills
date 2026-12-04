@@ -1135,6 +1135,11 @@ performed by the runner, deterministically.
       table). One APPROVE + no-further-changes + no open accepted-risk item
       is enough.
     - Recommend **Continue** otherwise. Never auto-decide convergence.
+    - **After a narrowed pass** (a lens left out under the playbook's
+      lens-skip guidance), recommend **Continue with normal selection**
+      even when every other Converge condition holds; only a later
+      normal-selection pass can carry the Converge recommendation. This is
+      a recommendation, not a gate — the human's choices are unchanged.
 
     **Loop economy.** At each checkpoint, consider the playbook's one move
     for plan review — lens-skip guidance — and suggest it when it applies,
@@ -1425,7 +1430,8 @@ out a pass or two (the existing `--lenses` flag), under four principles:
    Otherwise `--lenses` is normal selection for the upcoming pass minus
    only the agreed lens; if that leaves nothing, run normal selection.
 4. Run a normal-selection pass before you recommend Converge. The human's
-   checkpoint choices are unchanged.
+   checkpoint choices are unchanged. (Step 10: after a narrowed pass, the
+   recommendation is Continue with normal selection.)
 
 *Evidence:* in 11 loops where a lens approved twice in a row, that lens
 never raised an incorporated HIGH/MEDIUM afterwards. *Limit:* on giant
