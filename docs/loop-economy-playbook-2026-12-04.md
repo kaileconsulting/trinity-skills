@@ -4,9 +4,9 @@
 
 Six months of running the trinity loops have produced three moves that make a review converge faster and cheaper. Kyle has been applying them by hand: **drop a lens that has approved twice in a row**, **card off an edge-case finding as a follow-up fix instead of folding it into an already-large loop**, and **split a diff that is too big to review well into phased work**. Agents that don't know about these moves don't use them, and on 2026-12-03 four large RLv2 loops (5.5k–9.3k-line diffs, 7–8 passes, all three lenses every pass) used 43% of the Team weekly allowance and 30% of the Plus one in about a day.
 
-This plan writes the three moves into the loop skills as a **playbook of recommendations, not rules**. iterate-review's playbook covers all three moves, and iterate-plan's covers lens skip only, since deferral and the size advisory are code-review moves. At the right checkpoint the editor *suggests* the move with its reasoning, including reasons not to, and the human decides on a decision card. Nothing auto-applies. Two small mechanisms carry the playbook: a runner `--skip-lenses` flag, which subtracts lenses *after* deterministic selection, with one finish-line rule (a skipped lens sits out until the **final pass, which runs every lens ordinary selection picks**), and **accepted-risk with a follow-up**: the existing accepted-risk disposition, unchanged, plus a follow-up card reference, so "fix it later" uses rules the skill already has.
+This plan writes the three moves into the loop skills as a **playbook of recommendations, not rules**. iterate-review's playbook covers all three moves, and iterate-plan's covers lens skip only, since deferral and the size advisory are code-review moves. At the right moment the editor *suggests* the move with its reasoning, including reasons not to, and the human decides, on a decision card for deferral and size, or in conversation for lens skip. Nothing auto-applies. Two of the moves get a small mechanism in iterate-review: **accepted-risk with a follow-up** (the existing accepted-risk disposition, unchanged, plus a follow-up card reference, so "fix it later" uses rules the skill already has) and a **size advisory** card at the checkpoint. The third, lens skip, is **guidance only**: a playbook paragraph telling the agent it may suggest running a subset of lenses with the existing `--lenses` flag, ask first, and run normal selection before recommending Converge. There's no new runner flag and nothing enforced. (A mechanism was designed and reviewed over ten passes and dropped; see pass 10.)
 
-Outcome: 2.7.0. Loops that converge normally spend fewer lens calls on lenses that have already settled, large loops get an explicit "split this or card that" prompt before they grow, and the 2.6.2 CHANGELOG's misleading "~1 point per pass" figure is corrected.
+Outcome: 2.7.0. Agents know they may suggest sitting a settled lens out, large loops get an explicit "split this or card that" prompt before they grow, and the 2.6.2 CHANGELOG's misleading "~1 point per pass" figure is corrected.
 
 ## Why / Context
 
@@ -14,16 +14,15 @@ Outcome: 2.7.0. Loops that converge normally spend fewer lens calls on lenses th
 
 - **Loop size predicts loop length.** Across 357 review logs, loops whose pass-1 diff was 1–3k lines ran 6+ passes 14% of the time. At 3–5k lines that doubled to 28%, and at 5k+ it was 24%. The step is at ~3k lines, and a higher threshold catches little more.
 - **Large loops are where the spend goes.** On large diffs (first call 120–250k tokens), a `gpt-6.2-sol` lens spends a median 1.47M tokens with 7 tool calls, against 591k and 3 calls on `gpt-6.1-sol`. Window cost per token is about equal, so cost scales with how much each pass explores and how many passes and lenses run.
-- **Dropping a lens after two consecutive approvals has been safe.** In 11 loops where a lens approved twice in a row, that lens never raised an incorporated HIGH/MEDIUM afterwards. The savings are modest, though: in the 12-03 large loops no lens ever approved twice, so this move helps ordinary loops finish, not the giant ones.
+- **Dropping a lens after two consecutive approvals has been safe.** In 11 loops where a lens approved twice in a row, that lens never raised an incorporated HIGH/MEDIUM afterwards. The savings are modest, though: in the 12-03 large loops no lens ever approved twice, so this move helps ordinary loops finish, not the giant ones. That's why it ships as guidance, not a mechanism.
 - **The giant loops stalled on fold-introduced findings.** In `feat-ccsg-official-block-members` the HIGH+MEDIUM count went 11, 8, 8, 7, 8, 5, 5, 5. Pass 8's findings were `introduced_by_pass: 7`, and the owner resolved the stall by carding three MEDIUMs to a follow-up. That move had to be improvised at the stall card. Accepted-risk existed, but nothing in it records "and we'll fix it in a follow-up", and the playbook never suggested it for edge cases on large loops.
 - **Quality is not the problem.** About 90% of findings in those loops were incorporated and about 9 of 90 disputed. The reviewer is finding real things; the loops are too big to close.
 
 ## Who / Use cases
 
-1. **Ordinary loop, one lens settled.** In a security-adjacent review, `security` approves at passes 1 and 2 while `qa` keeps finding things. At the pass-2 checkpoint the editor suggests: "security has approved twice. Drop it until the final pass? Recommend yes: pass 2's folds touched only UI files." The human accepts, and pass 3 runs two lenses, with the header showing `(skipped: security since P3, until final pass)`. Success: the skip is offered only at a live checkpoint after two approvals, it's visible in every pass header while active, and `security` sits out each intermediate pass. Savings are counted in lens calls: one per intermediate pass skipped.
-2. **The final pass runs ordinary selection.** `security` sits out passes 3 and 4 while `qa` works through findings. At the pass-4 checkpoint `qa`'s findings are down to LOWs, so the editor lifts the skip, and pass 5 runs every lens ordinary selection picks (here, `security` too). If all approve, Converge is offered under the existing rules. If `security` finds something, the loop continues normally with `security` back in. If the editor had instead let pass 5 run without `security` and everything approved, Converge would not be offered: one more full pass is required. Success: `security` sits out passes 3 and 4 (pass 3's REVISE checkpoint keeps the skip), and once a lens has been skipped, the review converges only on an ordinary-selection pass, even across a resume.
-3. **Edge-case HIGH on a big loop.** At pass 5 of a 7k-line loop, qa raises a HIGH about a race in a non-core export path, introduced by pass 4's fold. The editor proposes `accepted-risk (AR-<n>, follow-up <ref>)` with a drafted follow-up card ("XS: export context check after serialization"), kept in the pass record. The human has the agent file it, following the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, …), then confirms with the resulting reference at the checkpoint, and the loop continues without growing the diff. Success: the HIGH is recorded with its `AR-<n>` id, a follow-up reference, and a drafted card body with a small scope (XS/S), and Converge is blocked until it is confirmed, exactly as for any accepted risk. Whether the follow-up then converges in 1–2 passes is an outcome to observe after release, not an acceptance condition.
-4. **Too big from the start.** A branch's pass-1 diff is 6,700 lines. At the pass-1 checkpoint, the editor shows a size card alongside the other checkpoint decisions: "Loops over 3,000 lines run 6+ passes far more often (24% at 5k+, 28% at 3–5k, vs 14% at 1–3k). Recommend splitting into phases via iterate-plan. Proceed anyway?" Success: the human makes the choice consciously before passes 2+, and the choice is logged. (Pass 1's spend has already happened; the scope summary showed the captured size before it started.)
+1. **Ordinary loop, one lens settled (guidance only).** In a security-adjacent review, `security` approves at passes 1 and 2 while `qa` keeps finding things, and pass 2's folds touched only UI files. Following the playbook, the editor asks at the pass-2 checkpoint: "security has approved twice and the recent fixes are UI-only. Want me to run just senior-dev and qa (`--lenses`) for the next pass or two, and bring security back for the final pass?" The human agrees, and the editor does so. Before recommending Converge, it runs a pass with normal selection. Success: the playbook gives the agent this option and its conditions, the agent asks rather than acting on its own, and nothing in the skill enforces or tracks it.
+2. **Edge-case HIGH on a big loop.** At pass 5 of a 7k-line loop, qa raises a HIGH about a race in a non-core export path, introduced by pass 4's fold. The editor proposes `accepted-risk (AR-<n>, follow-up <ref>)` with a drafted follow-up card ("XS: export context check after serialization"), kept in the pass record. The human has the agent file it, following the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, …), then confirms with the resulting reference at the checkpoint, and the loop continues without growing the diff. Success: the HIGH is recorded with its `AR-<n>` id, a follow-up reference, and a drafted card body with a small scope (XS/S), and Converge is blocked until it is confirmed, exactly as for any accepted risk. Whether the follow-up then converges in 1–2 passes is an outcome to observe after release, not an acceptance condition.
+3. **Too big from the start.** A branch's pass-1 diff is 6,700 lines. At the pass-1 checkpoint, the editor shows a size card alongside the other checkpoint decisions: "Loops over 3,000 lines run 6+ passes far more often (24% at 5k+, 28% at 3–5k, vs 14% at 1–3k). Recommend splitting into phases via iterate-plan. Proceed anyway?" Success: the human makes the choice consciously before passes 2+, and the choice is logged. (Pass 1's spend has already happened; the scope summary showed the captured size before it started.)
 
 ## Risk posture
 
@@ -39,20 +38,21 @@ A defective change degrades the review process itself, and the worst failure mod
 
 #### PF-shipbar — Ship bar
 
-Any change that drops a lens, defers a finding, or ends a loop **without a human decision point** blocks ship — the convergence gate and the decision-card contract are the trust boundary, and full rigor applies there regardless of posture. Every move in this plan may only be *recommended on a card*; none auto-applies. The thresholds (3k diff lines, two consecutive approvals), playbook wording, and card copy can ship with logged accepted risks.
+Any change that drops a lens, defers a finding, or ends a loop **without a human decision point** blocks ship — the convergence gate and the decision-card contract are the trust boundary, and full rigor applies there regardless of posture. Every move in this plan is only ever *recommended* to the human: on a card for deferral and the size advisory, or by asking in conversation for lens skip. None auto-applies. The thresholds (3k diff lines, two consecutive approvals), playbook wording, and card copy can ship with logged accepted risks.
 
 ## Goals (MVP)
 
-- **G1 — Playbook section.** One "Loop economy" section in each loop skill, referenced from the checkpoint step. It names the moves, when each tends to help, and when not to use them.
-- **G2 — Lens skip, recommended.** When a lens completes its qualifying streak (its own APPROVE on two consecutive passes in which it ran; §1), the live checkpoint offers a card: drop this lens **until the final pass**. A runner `--skip-lenses` flag applies the choice after deterministic selection. Once a review has actually skipped a lens (any `selection_mode: skip` pass in its record), every Converge requires that the **pass under decision ran ordinary deterministic selection**. It's read from the record, so it survives a resume. Reviews that never skip are unaffected. The editor decides when to lift skips, and the active skip list lasts only for the current invocation. Applies to both skills.
+- **G1 — Playbook section.** One "Loop economy" section in each loop skill, referenced from the checkpoint step. It names the moves, when each tends to help, and when not to use them. Lens skip lives here as guidance only (§1).
+- **G2 — Lens skip, as guidance.** The playbook tells the agent it may suggest running a subset of lenses with the existing `--lenses` flag once a lens has approved twice in a row and recent folds haven't touched its area. It must ask the human first and run a pass with normal selection before recommending Converge. No new flag, card, gate, or tracking. Both skills.
 - **G3 — Accepted-risk with a follow-up (iterate-review).** A deferral is an accepted risk whose fix is carded for later: `accepted-risk (AR-<n>, follow-up <ref>)`. It uses accepted-risk's existing lifecycle, confirmation card, accounting, and Converge gates **unchanged**. The only additions are the follow-up reference and a drafted card body. The reference is recorded as given, in any system (a tracker id or URL, or a repo file path), but a placeholder can't confirm.
 - **G4 — Size advisory.** At the checkpoint, a card appears when the reviewed diff (after exclusions, from the pass summary) exceeded 3,000 lines at pass 1, or first crosses 3,000 at a later pass. It recommends phased work via iterate-plan, with proceed as an option. A review creates at most one advisory event; an interrupted checkpoint re-presents that event's card. iterate-review only.
 - **G5 — Corrections.** The 2.6.2 CHANGELOG gets a big-diff note. The README describes the playbook.
 
 ## Non-goals (MVP)
 
-- **No automatic lens skipping, deferral, or splitting.** Each move is recommended on a card; see PF-shipbar.
-- **No weakening of convergence.** The existing rules stand unchanged: the Converge *recommendation* needs aggregate APPROVE, the human can still choose Converge against a Continue recommendation, and the existing hard gate blocks every Converge path while any `AR-<n>` (follow-up or not) is `proposed` or `reopened`. This plan adds one hard gate: **once a review's record contains any `selection_mode: skip` pass**, Converge, including the human's override, is unavailable unless the pass under decision has `selection_mode: ordinary`. It's read from the runner summaries, so a resumed checkpoint keeps it. A review with no skip-mode pass, including one that only uses `--lenses` and any pre-upgrade review (no `selection_mode`, so no skip), behaves exactly as today.
+- **No automatic lens skipping, deferral, or splitting.** Each move is recommended to the human; see PF-shipbar.
+- **No lens-skip mechanism.** No runner flag, skip card, selection-mode tracking, or Converge gate for skipped lenses. The guidance relies on the existing `--lenses` flag and the human's agreement.
+- **No change to convergence.** The existing rules stand unchanged: the Converge *recommendation* needs aggregate APPROVE, the human can still choose Converge against a Continue recommendation, and the existing hard gate blocks every Converge path while any `AR-<n>` (follow-up or not) is `proposed` or `reopened`. This plan adds no new Converge gate.
 - **No ticketing integration, no required tracker, no verification.** The editor drafts the follow-up card text. The skill never files anything: filing follows the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, a `TODO.md` convention), outside any card step. The skill records the reference given, any tracker's id or URL or a repo file path, and doesn't check it. A placeholder (`TBD`, empty, "later") is allowed while `proposed` but can never confirm.
 - **No auto-splitting of diffs.** The size card points to iterate-plan; it does not cut the branch.
 
@@ -60,15 +60,11 @@ Any change that drops a lens, defers a finding, or ends a loop **without a human
 
 ### Proposed design
 
-**1. Lens skip (both skills): "sits out until the final pass".**
-- *Trigger:* the lens's **own** final (post-retry) result was APPROVE in two consecutive passes in which it ran. For the current pass that result comes from the open block's Lens run summary at the checkpoint; for earlier passes it comes from sealed blocks. Passes where the lens didn't run (not selected, or skipped), FAILED passes, and aborted passes neither count nor reset. A lifted skip starts a fresh streak, and approvals from before the skip never count toward a new offer.
-- *Card (live checkpoints only):* offered at a human checkpoint about the pass just completed, never queued. In loop mode no offer is generated between passes; one can appear at the checkpoint where the loop hands back. The card states the consequence: "*<lens>* will sit out until the final pass." The recommendation is skip or keep, with a one-line reason weighing whether recent folds touched that lens's territory. Options: skip until the final pass / keep / discuss. A *skip* answer takes effect at the next fan-out. No offer is made at a checkpoint where the next pass must be full (a full pass is outstanding, or skips are being lifted); the full pass takes precedence.
-- *Re-offer after "keep":* at each later live checkpoint where the lens's unbroken streak has grown (×3, ×4, …).
-- *Mechanism:* `run-pass --skip-lenses <ids>` (and the iterate-plan equivalent). Selection runs unchanged on the original input, then the skipped ids are removed. The summary gains `skipped_lenses: [{id, would_have_matched}]` (informational). The pass header shows `Lenses: senior-dev, qa (skipped: security since P3, until final pass)`. The summary also records `selection_mode: ordinary | skip | forced`: `skip` only when `--skip-lenses` actually removed at least one lens selection picked; `ordinary` with no flag or a no-op skip, since every selected lens ran; `forced` for `--lenses`.
-- *Lifetime:* skips live only within **one live invocation** of the skill. They end at Converge, Abort, or the end of the session. Any new invocation on the same plan or log, including a resume after an interruption, starts with no skips, and `--once` never applies one. Pass headers still record skips for audit, but nothing replays the skip list. The final-pass gate is read from the record, not the list, so it survives a resume.
-- *Admission (runner, checked before fan-out; any failure exits non-zero, consumes no pass number, and publishes no summary):* every id must be a known lens; `--skip-lenses` and `--lenses` are mutually exclusive; and the effective lens set after subtraction must be non-empty. Admission is resolved before the runner writes any `pass-N` artifact, so a refusal never reserves the pass number. If admission refuses with `empty effective lens set` (named in stderr), the editor immediately retries in the same invocation with no `--skip-lenses`. That pass's header records `skips lifted: empty effective set`, and the pass is a full pass. The refused attempt has no pass number. (If the session ends first, the next invocation has no active skips, and its first pass runs ordinary selection.) As with iterate-plan's `--ignore-register`, the editor passes `--skip-lenses` only per a recorded *skip* answer, and the card plus the pass header keep that auditable.
-- *The final pass:* once any pass in the review's record has `selection_mode: skip`, Converge requires that the **pass under decision** (the one whose checkpoint is open) has `selection_mode: ordinary` in its runner summary. An earlier ordinary pass never discharges the requirement for a later forced or skipped one. It's derived from the record, so it survives a resume of the same checkpoint. A review with no skip-mode pass, including forced-`--lenses`-only and pre-upgrade reviews, is unaffected. The gate is applied when offering Converge, when the human chooses it (override included), and at a loop-mode hand-back. A qualifying pass is then judged by every existing Converge rule (recommendation on aggregate APPROVE, the human's override, the accepted-risk hard gate). The editor lifts all skips at the checkpoint where it expects the next pass to be the last, recording the lift there, and the human can lift them at any checkpoint. Continue normally **keeps** the active skips, so a lens sits out as many intermediate passes as needed. Only when the gate applies and the pass under decision isn't ordinary *and* the checkpoint would otherwise offer Converge (aggregate APPROVE), or the human chooses Converge, is Converge unavailable and the recommendation Continue with ordinary selection (lifting all skips). If the full pass finds something, the loop continues with the lens back in; a fresh two-approval streak can earn a new offer. In loop mode, the lifted pass counts against the max-pass cap like any pass. If the cap is reached in that state, the hand-back states "ordinary final pass outstanding", Converge isn't offered, and the choices are Continue (one manual ordinary pass), raise `--max-passes`, or Abort.
-- *Why a new flag rather than `--lenses`:* `--lenses` freezes the whole set, so a lens a later fold newly triggers (for example qa after tests are deleted) would silently never run. Subtracting after selection keeps deterministic selection authoritative for everything not explicitly skipped.
+**1. Lens skip (both skills): guidance only.** A playbook paragraph, roughly:
+
+> *When a lens has approved twice in a row and recent fixes haven't touched its area, you may suggest to the human running only the other lenses for the next pass or two (the existing `--lenses` flag). Ask first; never skip on your own. Say which lens sits out and why. Before recommending Converge, run a pass with normal lens selection, so every selected lens sees what ships. Don't suggest it when recent folds touched the lens's territory, or on trust-boundary code.*
+
+It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-approved lens) and the limit (it rarely applies to giant loops). It's **unenforced and untracked**: no runner changes, no card, no gate. If an agent ignores it, behavior is exactly today's, since `--lenses` is already available. *Why guidance, not a mechanism:* a mechanism was designed and reviewed across passes 1–10, and lens skip drew HIGH findings on every pass, all on enforcing the final full pass across crashes, cleanup, forced passes, and resumes. The move always involves a human ("ask first"), so prose suffices.
 
 **2. Accepted-risk with a follow-up (iterate-review).** A deferral is an accepted risk whose fix is carded for later, not a new disposition.
 - *Form:* `accepted-risk (AR-<n>, follow-up <ref>)`. Everything about accepted-risk applies **unchanged**: `AR-<n>` ids, the posture-referencing rationale and dependency descriptor, proposed → confirmed/rejected → reopened, the accepted-risk confirmation card, the accounting table rows, the HIGH guardrail (a proposed one doesn't halt loop mode), the Converge hard gate, the trust-boundary exclusion, `--once` handling, and the state file's `accepted-risk` disposition count. No new ledger state, schema version, or reviewer-prompt line.
@@ -77,38 +73,35 @@ Any change that drops a lens, defers a finding, or ends a loop **without a human
 
 **3. Size advisory (iterate-review).**
 - *Count:* the **reviewed** line count from the pass summary's existing `diff_lines.reviewed` (after pass-log self-exclusion and any `--exclude`), because that's what the lenses read. The captured count is shown alongside it. Before pass 1, the scope summary iterate-review already prints shows the captured line count for information, with no card.
-- *When:* a checkpoint card, presented with the other checkpoint cards. A review creates at most **one advisory event**: at the pass-1 checkpoint if reviewed > 3,000, or at the first later checkpoint where the reviewed count first exceeds 3,000. A later drop and re-crossing never creates another. If the session is interrupted at the checkpoint, the same event's card is re-presented, under the ordinary checkpoint-card persistence (pending write before presentation, resolution in place).
+- *When:* a checkpoint card, presented with the other checkpoint cards. A review creates at most **one advisory event**: at the **first checkpoint whose pass's reviewed count exceeds 3,000** and no advisory event exists yet (at pass 1 when it starts large). A later drop and re-crossing never creates another. `--once` runs have no checkpoint and are exempt, so an oversized `--once` pass followed by a normal invocation gets the card at that invocation's first checkpoint over the threshold. If the session is interrupted at the checkpoint, the same event's card is re-presented, under the ordinary checkpoint-card persistence (pending write before presentation, resolution in place).
 - *Card:* the recommendation is to split into phases via iterate-plan, citing the 14% → 24–28% evidence. The card records a decision only: **split** (end the review through the abort path, with a note naming the phasing plan to start via `/create-plan`), **proceed**, or **abort**. Narrowing isn't a card outcome. iterate-review's existing per-pass `--exclude` stays available on any pass (the editor may recommend it), under its ordinary rules and refusal handling, and is recorded in each pass header.
-- *Checkpoint order:* the size card is presented before the Continue/Converge/Abort choice, and that choice waits for its answer, even when the triggering pass already qualifies for Converge. *Proceed* returns to the normal checkpoint choices (including Converge, if otherwise allowed). *Split* and *abort* are terminal: once recorded, resume finishes the abort path (and, for split, writes the phasing-plan note) before any further fan-out or Converge, without re-presenting the card.
+- *Checkpoint order:* the size card is presented before the Continue/Converge/Abort choice, and that choice waits for its answer, even when the triggering pass already qualifies for Converge. *Proceed* returns to the normal checkpoint choices (including Converge, if otherwise allowed). *Split* and *abort* are terminal: once recorded, the closure is finished before any further fan-out or Converge, without re-presenting the card. Recovery is a **Setup-time check that runs first, before Setup's empty-diff exit**. It reads the resolved log's latest block whether it is `[IN PROGRESS]` or already `[HISTORICAL]`, and if it holds a resolved terminal size card without a matching final state, it completes the abort path. The split note and the aborted-state write are idempotent (written only if absent).
 - *Loop mode:* the card halts the loop until it is answered, because split and abort end the review.
 
-**4. Playbook section.** One section per skill, "Loop economy — moves the editor may recommend," with each move's evidence, triggers, anti-triggers, and card shape. iterate-review's covers all three moves, and iterate-plan's covers lens skip only. The checkpoint step (14 in iterate-review; its iterate-plan sibling) points to it. Parity: lens skip, including the trigger, live-checkpoint offers, admission, and the final full-pass gate, is shared machinery, so `tools/check-parity.py` gains a rule. Accepted-risk with a follow-up and the size advisory are iterate-review-specific and listed as such.
+**4. Playbook section.** One section per skill, "Loop economy — moves the editor may recommend," with each move's evidence, triggers, anti-triggers, and card shape. iterate-review's covers all three moves, and iterate-plan's covers lens skip only (the guidance paragraph). The checkpoint step (14 in iterate-review; its iterate-plan sibling) points to it. No new shared machinery, so no parity rule. Accepted-risk with a follow-up and the size advisory are iterate-review-specific and listed as such.
 
 ## Phasing
 
-### Phase 0 — Loop economy playbook, lens skip, follow-up accepted risks, size advisory (~4h)
+### Phase 0 — Loop economy playbook, follow-up accepted risks, size advisory (~3h)
 **Deliverables:**
-- `--skip-lenses <ids>` in both skills' `bin/run-pass` entry points (`run-lens` retries target only lenses the pass dispatched), with its admission checks (including a named `empty effective lens set` refusal), the `skipped_lenses` and `selection_mode` summary fields, and the pass-header rendering.
-- iterate-review SKILL.md: playbook section; the accepted-risk follow-up form (reference, drafted card body, the placeholder-can't-confirm rule) in the dispositions and confirmation-card text; the size-advisory checkpoint card; the skip card (live checkpoints only, "until the final pass") and the final full-pass hard gate at the step 14 checkpoint; checkpoint pointers.
-- iterate-plan SKILL.md: playbook section (lens skip only), the skip card and the final full-pass hard gate at the step 10 checkpoint, and the checkpoint pointer.
-- Checks: runner tests for skip-after-selection and `would_have_matched`; an empty-set refusal followed by an ordinary pass at the **same** pass number, in both runners; each admission refusal (unknown id, `--lenses` combination, an empty effective set), all before fan-out with no summary; a parity rule for lens skip; a fixture showing a follow-up accepted risk behaves exactly like any accepted risk (doesn't halt loop mode, blocks Converge until confirmed) and that a placeholder reference can't confirm, with the pass record carrying the drafted title, repro, and scope alongside the id and reference.
+- iterate-review SKILL.md: playbook section (lens-skip guidance, follow-up deferral, size advisory); the accepted-risk follow-up form (reference, drafted card body, the placeholder-can't-confirm rule) in the dispositions and confirmation-card text; the size-advisory checkpoint card, including its Setup-time terminal-card recovery; checkpoint pointer.
+- iterate-plan SKILL.md: playbook section (lens-skip guidance only) and checkpoint pointer.
+- Checks: a fixture showing a follow-up accepted risk behaves exactly like any accepted risk (doesn't halt loop mode, blocks Converge until confirmed), that a placeholder reference can't confirm, and that the pass record carries the drafted title, repro, and scope (XS or S) alongside the id and reference; size-advisory fixtures per the acceptance below. If a follow-up can't honestly be scoped XS/S, the playbook says not to recommend deferral.
 
 **Acceptance:**
 - `tools/check-all.sh` passes, including the new checks.
-- A skipped lens never runs while skipped. After a lift it runs on the next pass if ordinary selection picks it.
-- No path skips a lens, defers a finding, or splits a review without a recorded human choice.
-- In both skills, a skip card appears only at a live checkpoint after the lens's qualifying streak (§1; fixture: P1 APPROVE, P2 unselected, P3 APPROVE → card at P3), states "until the final pass", is never generated between loop-mode passes or where a full pass is due, and the skip appears in every pass header while active. A new invocation, a resume, or `--once` starts with no skips.
-- Once a review has a skip-mode pass, Converge is never offered or accepted (override included) unless the pass under decision ran ordinary selection, including after interrupting and resuming an otherwise convergeable skipped checkpoint, and in the sequence skip P3 → ordinary REVISE P4 → forced `--lenses` P5 (fixtures). A REVISE checkpoint with skips active continues with the skips kept (fixture: skip accepted at P2, P3 REVISE keeps it, lifted at P4, ordinary P5). A no-op skip counts as ordinary, and a review that never skips, including one using only `--lenses`, converges exactly as today (fixtures).
+- No path defers a finding or splits a review without a recorded human choice, and the lens-skip guidance says to ask first.
 - An unanswered size card holds the next pass (including in loop mode), an interrupted checkpoint re-presents the same advisory event, the Converge choice waits for the card even on an approving pass, *split* and *abort* each end the review (split with the phasing-plan note), and a resumed session finishes either closure without re-presenting the card, starting a pass, or offering Converge; *proceed* returns to the normal checkpoint choices.
-- Each skill's checkpoint step links to its playbook section, and each playbook covers exactly its skill's moves (iterate-review: all three; iterate-plan: lens skip), with when-to-recommend and when-not-to guidance for each.
+- Each skill's checkpoint step links to its playbook section, and each playbook covers exactly its skill's moves (iterate-review: all three; iterate-plan: lens-skip guidance), with when-to-recommend and when-not-to guidance for each.
+- No runner file changes in this release.
 
-**Iterate-review:** YES (rationale: changes the convergence trust boundary — lens skip, its final full-pass gate and parity rule are shared by both skills; the follow-up form of accepted-risk and the size advisory change iterate-review's dispositions and checkpoint)
+**Iterate-review:** YES (rationale: the follow-up form of accepted-risk and the size advisory change iterate-review's dispositions and checkpoint, next to the convergence trust boundary)
 **Status:** not started
 
 ### Phase 1 — Closeout: CHANGELOG (incl. 2.6.2 correction), README, doc sweep (~1h)
 **Deliverables:**
-- CHANGELOG 2.7.0, plus a dated note under 2.6.2 giving the big-diff numbers (1.47M vs 591k tokens per lens, ~1.5–2× window per large-diff lens) so "~1 point per pass" isn't read as general.
-- README: a playbook paragraph and the `--skip-lenses` flag.
+- CHANGELOG 2.7.0, plus a dated note under 2.6.2 giving the big-diff numbers (1.47M vs 591k tokens per lens, about 2.5× tokens per large-diff lens, stated from the measured medians alone) so "~1 point per pass" isn't read as general.
+- README: a playbook paragraph.
 - Pre-merge doc sweep across README, both SKILL.md files, `lenses/README.md`, and memory.
 
 **Acceptance:**
@@ -120,38 +113,36 @@ Any change that drops a lens, defers a finding, or ends a loop **without a human
 
 ## Acceptance criteria
 
-- [ ] All three moves appear only as recommendations on decision cards, each with recorded outcomes.
+- [ ] Deferral and the size advisory appear only as recommendations on decision cards with recorded outcomes; lens skip appears only as playbook guidance that says to ask first and to run normal selection before Converge.
 - [ ] A follow-up deferral is an `accepted-risk (AR-<n>, follow-up <ref>)` governed by accepted-risk's existing rules unchanged, its pass record carries the drafted title, repro, and scope, and a placeholder reference can't confirm it.
-- [ ] `--skip-lenses` subtracts after deterministic selection and refuses invalid requests before fan-out. Once the review's record has any `selection_mode: skip` pass, Converge (override included) requires that the pass under decision is `selection_mode: ordinary`; other reviews are unchanged.
-- [ ] A skip card appears only at a live checkpoint after the lens's qualifying streak (§1), says the lens sits out until the final pass, is re-offered at each later checkpoint where the streak grows after "keep" (unless the next pass must be ordinary, which takes precedence), and the skip appears in the pass header (both skills).
-- [ ] The size advisory is a checkpoint card using the summary's reviewed count, with at most one advisory event per review (pass 1 > 3k, or the first later crossing). An unanswered card holds the next pass.
+- [ ] The size advisory is a checkpoint card using the summary's reviewed count, with at most one advisory event per review (the first checkpoint over 3k). An unanswered card holds the next pass.
 - [ ] Each skill's checkpoint links to its playbook section.
-- [ ] `tools/check-all.sh` green; parity rule covers lens skip.
+- [ ] `tools/check-all.sh` green; no runner changes.
 - [ ] CHANGELOG 2.7.0 + 2.6.2 correction; README updated.
 
 ## Risks
 
 ### R1 — A skipped lens misses a fold-introduced defect in its territory
-The 12-03 pass-8 security HIGH was introduced by a pass-7 fold. A security lens skipped at pass 5 would not have seen it.
-**Mitigation:** the final full pass. Once a review has skipped a lens (read from the record, so it survives a resume), Converge requires that the pass under decision ran ordinary selection, so every lens selected for it reviews that input before the review closes. After that, existing fold and override rules apply. Detection can wait through several intermediate passes, so the editor lifts skips early when folds touch the lens's territory. The skip card's recommendation must weigh recent folds, the editor recommends early reinstatement when folds touch the lens's territory, and the human can reinstate at any checkpoint.
+The 12-03 pass-8 security HIGH was introduced by a pass-7 fold. A security lens sitting out from pass 5 would not have seen it.
+**Mitigation:** the guidance says to bring the lens back for a normal-selection pass before recommending Converge, and not to suggest skipping when recent folds touched its territory. It is **unenforced**: an agent that ignores it behaves exactly as today with `--lenses`, which is the accepted residual. The human agrees to every skip, which is the decision point PF-shipbar requires.
 
 ### R2 — Deferral becomes a way to avoid work
 "Card it" is easier than "fix it."
 **Mitigation:** a deferral is an accepted risk, so it inherits every existing guard: a posture-referencing rationale, human confirmation, the pushback anti-criteria, the trust-boundary exclusion, and the Converge hard gate. It also needs a drafted card body and a real (non-placeholder) follow-up reference.
 
 ### R3 — More cards add friction
-New card types (skip, size) could slow loops in the opposite direction.
-**Mitigation:** the size card is at most one event per review, presented with the other checkpoint cards. The follow-up form reuses the existing accepted-risk card, so it isn't a new card type. The skip card appears only after a two-approval streak and can be batched with the accepted-risk cards at the same checkpoint. A declined skip is re-offered at each later checkpoint where the streak grows, which Kyle chose to get more chances to save tokens. Offers are live-only, so nothing queues or goes stale. The final full pass re-runs every lens ordinary selection picks, so lifting skips too late costs one extra round of the other lenses; a skip saves only on the intermediate passes it sits out.
+A new card type (size) could slow loops in the opposite direction.
+**Mitigation:** the size card is at most one event per review, presented with the other checkpoint cards. The follow-up form reuses the existing accepted-risk card, so it isn't a new card type. Lens skip adds no card; it's a conversational suggestion.
 
 ### R4 — The thresholds are folk wisdom
 **Mitigation:** both are stated as tunable, and their evidence is cited in the playbook (PF-shipbar allows them as logged accepted risks).
 
 ## Open questions
 
-- **Q1.** Should a skip card be re-offered after a "keep" answer? **Answered (pass 1, Kyle):** yes, on each new APPROVE that extends the streak. (Pass 4: offers are live-checkpoint only, so no key or expiry is needed.)
+- **Q1.** Should a skip card be re-offered after a "keep" answer? **Moot (pass 10):** lens skip became guidance, with no card. (Answered at pass 1 by Kyle: yes, on each new streak-extending APPROVE.)
 - **Q2.** Should deferral (now: accepted-risk with a follow-up) be available in iterate-plan, where deferring a plan finding means moving it to Out of scope or a follow-up plan? **Answered (pass 1, both lenses agree):** no for MVP. Moving an item to Out of scope changes what the plan commits to, while a code-review DC tracks a known defect that remains in the shipped change.
 - **Q3.** Should the size advisory measure the reviewed diff (after `--exclude`) or the captured one? **Answered (pass 1, both lenses agree):** reviewed, with the captured count shown for disclosure. (Pass 3: the card moved to the checkpoint, so the count comes from the pass summary and `--preflight` was dropped.)
-- **Q4.** In loop mode, should a skip card halt the loop or queue for the next human checkpoint? **Answered (pass 1, both lenses; revised pass 4 by Kyle):** no queue: offers appear only at live checkpoints, including where the loop hands back, and the lens keeps running until a *skip* answer. Converge waits for a full final pass. The size card halts the loop at its checkpoint until answered, because split and abort end the review.
+- **Q4.** In loop mode, should a skip card halt the loop or queue for the next human checkpoint? **Lens-skip part moot (pass 10):** there's no skip card; the guidance applies at human checkpoints. **Size card:** it halts the loop at its checkpoint until answered, because split and abort end the review.
 
 ## Out of scope
 
@@ -159,6 +150,7 @@ New card types (skip, size) could slow loops in the opposite direction.
 - Changing lens selection rules in `lenses/README.md`.
 - Creating follow-up cards in Asana or GitHub automatically.
 - Changing the max-pass cap or non-convergence guardrail thresholds.
+- A lens-skip mechanism (runner flag, skip card, final-pass gate). Designed and reviewed in passes 1–10 here and dropped in favor of guidance. The pass records hold the design history if it's revisited.
 
 ## Closeout
 
@@ -171,7 +163,7 @@ New card types (skip, size) could slow loops in the opposite direction.
 
 - Memory: `reviewer-model-ab` (post-pin reality check, 2026-12-04), `codex-quota` (two accounts, weekly levels).
 - Evidence logs: `rlv2-wt-trainee-profile-access/docs/reviews/code-review-branch-feat-ccsg-official-block-members-2026-12-03.md` (pass 8 stall card), `rlv2-wt-official-block-members/docs/reviews/code-review-branch-feat-nci-editor-and-pub-badges-2026-12-03.md`.
-- iterate-review SKILL.md: step 9 (selection, `--lenses`), step 12 (accounting table, dispositions, decision cards), step 14 (checkpoint, loop guardrails).
+- iterate-review SKILL.md: step 9 (selection, `--lenses`, which the lens-skip guidance uses), step 12 (accounting table, dispositions, decision cards), step 14 (checkpoint, loop guardrails).
 - Prior plans: `docs/archive/simplification-gate-2026-09-28.md` (card-only gate pattern), `docs/archive/review-diff-exclusions-2026-09-29.md` (`--exclude`).
 - CHANGELOG 2.6.2 (the cost figure to correct).
 
@@ -658,3 +650,54 @@ REVISE (architect REVISE · product-manager REVISE; no FAILED lenses)
 
 ### Lens run summary
 - architect: REVISE · product-manager: REVISE
+
+## Codex review pass 10 — answers (2026-12-04) [HISTORICAL]
+
+<!-- Loop mode: auto-continued pass 6 of 6 — max-pass cap reached; handed back to Kyle, who chose one manual pass next. Also halted at fold time: simplification card on `skip-full-final-pass`. -->
+
+### Verdict
+REVISE (architect REVISE · product-manager **APPROVE**; no FAILED lenses)
+
+### Findings
+1. **The sticky gate depends on prunable runner summaries** — HIGH · lens: architect: `prune-state` can delete the summaries the gate reads while the log survives; the pass header carries a skip annotation but no authoritative selection mode.
+   → Editor: incorporated (by simplification) — removed with the mechanism: no gate, no runner summary dependency. [introduced_by_pass: 9] [component: skip-full-final-pass]
+2. **Size-card abort recovery can miss a recorded terminal choice** — HIGH · lens: architect: A crash between sealing the block and writing `final_action: aborted` leaves a terminal card in a block resume never reopens, and Setup's empty-diff exit runs before the log is read.
+   → Editor: incorporated — a Setup-time check runs first (before the empty-diff exit), reads the latest block sealed or not, and completes a resolved terminal size card's closure; the note and state writes are idempotent. [introduced_by_pass: 7] [component: size-checkpoint-advisory]
+3. **A skipped REVISE checkpoint can still display Converge** — HIGH · lens: architect: Step 14 shows Converge beside a Continue recommendation, and §1 ties unavailability only to APPROVE or a Converge attempt.
+   → Editor: incorporated (by simplification) — removed with the mechanism: no gate to render. [introduced_by_pass: 9] [component: skip-full-final-pass]
+4. **Forced selection has no transition while skips are active** — MEDIUM · lens: architect: `--lenses` and `--skip-lenses` are exclusive, so a forced request naming a skipped lens either refuses or runs the lens while "skipped".
+   → Editor: incorporated — a deliberate `--lenses` request reinstates any forced lens on the skip list (lift recorded at the checkpoint) and runs `--lenses` alone, as a forced pass under the gate; then superseded the same pass when the mechanism was removed (the card below). [introduced_by_pass: 4] [component: skip-admission]
+5. **The size trigger omits the checkpoint-free `--once` path** — MEDIUM · lens: architect: An oversized `--once` pass followed by a normal invocation crosses no new threshold, so no card is shown.
+   → Editor: incorporated — the event fires at the first checkpoint whose pass exceeds 3,000 with no prior event; `--once` is exempt. [introduced_by_pass: 7] [component: size-checkpoint-advisory]
+6. **Skip eligibility is unclear at a loop-mode hand-back** — MEDIUM · lens: product-manager: A streak earned during unattended passes, by a lens not run on the hand-back pass, has no stated offer behavior.
+   → Editor: incorporated — at hand-back, any lens with an intact qualifying streak gets an offer (subject to precedence), including one that didn't run on the hand-back pass; then superseded the same pass when the mechanism was removed (the card below). [introduced_by_pass: 4] [component: skip-offer-lifecycle]
+7. **Follow-up acceptance doesn't check the promised XS/S scope** — MEDIUM · lens: product-manager: A draft scoped L would pass.
+   → Editor: incorporated — the fixture checks the draft is scoped XS or S; the playbook says not to recommend deferral when it can't honestly be. [introduced_by_pass: 3] [component: ar-follow-up]
+
+retired: skip-full-final-pass (removed — lens skip became playbook guidance)
+retired: skip-offer-lifecycle (removed)
+retired: skip-admission (removed)
+
+### Plan corrections applied
+- Whole plan body (editor, after the card): TL;DR, Why, use cases (old 1–2 merged into a guidance example, renumbered), PF-shipbar wording ("recommended… on a card, or by asking in conversation for lens skip"), G1, G2, Non-goals, §1, §4, Phase 0 (~4h → ~3h, no runner changes, no parity rule), Phase 1 README, acceptance, R1, R3, Q1, Q4, Out of scope, References.
+- Phase 1 CHANGELOG note (product-manager): "~1.5–2× window" had no stated basis; replaced with the measured token medians alone (1.47M vs 591k, about 2.5×).
+
+### Open-question answers
+- None this pass.
+
+### New questions Codex raised
+- None.
+
+### Decision cards
+
+Streaks entering this pass: `skip-full-final-pass` 2 (P8, P9), `size-checkpoint-advisory` 1 (P9), `skip-admission` 1 (P9), `skip-offer-lifecycle` 1 (P9), `ar-follow-up` 0. Candidate streaks: `skip-full-final-pass` **3**, `size-checkpoint-advisory` 2, `skip-admission` 2, `skip-offer-lifecycle` 2, `ar-follow-up` 1.
+
+- **simplification card** (`skip-full-final-pass`, streak 3). Streak findings: P8-F1 resume bypasses the gate (both, HIGH, introduced_by_pass 7); P8-F2 single route lifts skips too early (both, HIGH, 7); P8-F3 no-op skip ambiguity (architect, MEDIUM, 6); P9-F1 a later forced pass clears the gate (both, HIGH, 8); P10-F1 the gate depends on prunable summaries (architect, HIGH, 9); P10-F3 a skipped REVISE checkpoint still shows Converge (architect, HIGH, 9). 6 of 6 fold-caused.
+  - Recommendation — **simplify (narrow)**: make the gate **one editor-owned line and one predicate**. Every pass header (iterate-plan block and iterate-review log) records `Selection: ordinary | skip | forced`, copied from the runner summary at fold time. Headers live in the plan or log, which is never pruned, so the summary is no longer the gate's source. The gate is: *if any header in the record says `skip`, Converge is neither shown nor accepted unless the pass under decision's header says `ordinary`.* The same predicate governs rendering and acceptance. Separately, the editor *recommends* an ordinary pass only when the pass would otherwise converge. A header missing the line is pre-upgrade, so the gate never applies to it. *Guarantee lost:* none. *Remaining layer:* the runner summary as a cross-check while it exists. *Accounting:* P8-F1 resolved (still record-derived); P8-F2 resolved (recommendation separated from the predicate); P8-F3 resolved (mode semantics unchanged); P9-F1 resolved (sticky per review); P10-F1 resolved (durable header line); P10-F3 resolved (one predicate for rendering and acceptance).
+  - Alternative — **simplify (remove)**: drop lens skip from 2.7.0 (Out of scope). 2.7.0 ships follow-up accepted risks + the size advisory. *Accounting:* all six resolved by removal.
+  - Alternative — fold once more (fix #1 and #3 directly in the runner-summary design).
+  - Alternative — split the plan (lens skip into its own plan stub, carrying these findings).
+  - chosen: simplify (remove) — discuss → Kyle: "this lens skip is way complicated… maybe the right call is that I just teach the agent… we make it available so they can skip a lens… maybe we do just drop it from this." Adopted as: drop the mechanism and keep lens skip as an unenforced playbook paragraph (suggest `--lenses`, ask first, normal selection before Converge). Labels `skip-full-final-pass`, `skip-offer-lifecycle`, and `skip-admission` retire.
+
+### Lens run summary
+- architect: REVISE · product-manager: APPROVE
