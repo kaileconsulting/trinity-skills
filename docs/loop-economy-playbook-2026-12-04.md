@@ -65,14 +65,14 @@ Any change that drops a lens, defers a finding, or ends a loop **without a human
 > *You may suggest letting a settled lens sit out a pass or two (the existing `--lenses` flag), under four principles:*
 > 1. *Only after that lens has approved on two consecutive passes in which it ran.*
 > 2. *Ask the human first and get a clear yes. Never skip on your own, and silence isn't a yes.*
-> 3. *Before **every** narrowed pass, look at what has **changed since that lens last approved** (folds, human edits, new trust-boundary work); in a branch review the diff is cumulative, so content the lens already approved doesn't count. If any change touches that lens's area, or you can't tell what changed or what normal selection would pick, run normal selection instead. Otherwise `--lenses` is normal selection for the upcoming pass minus only the agreed lens.*
+> 3. *Before **every** narrowed pass, look at what has **changed since that lens last approved** (folds, human edits, new trust-boundary work); in a branch review the diff is cumulative, so content the lens already approved doesn't count. If any change touches that lens's area, or you can't tell what changed or what normal selection would pick, run normal selection instead. Otherwise `--lenses` is normal selection for the upcoming pass minus only the agreed lens; if that leaves nothing, run normal selection.*
 > 4. *Run a normal-selection pass before you recommend Converge. The human's checkpoint choices are unchanged.*
 
 It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-approved lens) and the limit (it rarely applies to giant loops). It's **unenforced and untracked**: no runner changes, no card, no gate. If an agent ignores it, behavior is exactly today's, since `--lenses` is already available. *Why guidance, not a mechanism:* a mechanism was designed and reviewed across passes 1–10, and lens skip drew HIGH findings on every pass, all on enforcing the final full pass across crashes, cleanup, forced passes, and resumes. The move always involves a human ("ask first"), so prose suffices.
 
 **2. Accepted-risk with a follow-up (iterate-review).** A deferral is an accepted risk whose fix is carded for later, not a new disposition.
 - *Form:* `accepted-risk (AR-<n>, follow-up <ref>)`. Everything about accepted-risk applies **unchanged**: `AR-<n>` ids, the posture-referencing rationale and dependency descriptor, proposed → confirmed/rejected → reopened, the accepted-risk confirmation card, the accounting table rows, the HIGH guardrail (a proposed one doesn't halt loop mode), the Converge hard gate, the trust-boundary exclusion, `--once` handling, and the state file's `accepted-risk` disposition count. No new ledger state, schema version, or reviewer-prompt line.
-- *The only additions:* the drafted follow-up card body (title, repro, suggested scope XS/S) and the follow-up reference are written **in the disposition itself, in one edit**, and the existing accepted-risk confirmation card **shows** them. The human judges them there: confirm, reject, or defer, exactly as for any accepted risk. A reference that still says `TBD` is visible on the card and is the human's call. The skill adds no reference rule, option gating, or resume step, so every crash window is the existing accepted-risk contract's. **The skill never files anything.** Filing is done by the agent outside any card step, following the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, a `TODO.md` convention), typically when the human asks; the playbook points there. If the human supplies or updates the reference, the editor records it in the disposition before the card is (re-)presented.
+- *The only additions:* the drafted follow-up card body (title, repro, suggested scope XS/S) and the follow-up reference are written **in the disposition itself, in one edit**, and the existing accepted-risk confirmation card **shows** them. The human judges them there: confirm, reject, or defer, exactly as for any accepted risk. A reference that still says `TBD` is visible on the card and is the human's call. The skill adds no reference rule, option gating, or resume step, so every crash window is the existing accepted-risk contract's. **The skill never files anything.** Filing is done by the agent outside any card step, following the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, a `TODO.md` convention), typically when the human asks; the playbook points there. If the human supplies or updates the reference later, the editor records it in the **current open pass's** `### Decision cards` entry for that `AR-<n>` (`follow-up reference: <ref>`), never by editing a sealed block, and the card shows the most recent recorded value. Confirming with `TBD` stays the human's choice.
 - *When the playbook recommends it:* edge-case findings that don't break core function, especially on loops already over ~3k lines or past pass 3, and especially fold-introduced ones (`introduced_by_pass` set). *When it doesn't:* the ship bar's trust boundaries (already excluded by accepted-risk's own rule); data loss or corruption; anything a short, correct fix resolves now (the existing anti-criterion against avoiding a small, honest fix applies unchanged).
 
 **3. Size advisory (iterate-review): a note in the checkpoint recommendation.**
@@ -89,7 +89,7 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 **Deliverables:**
 - iterate-review SKILL.md: playbook section (lens-skip guidance, follow-up deferral, size advisory); the accepted-risk follow-up form (draft and reference in the disposition, shown on the existing confirmation card) in the dispositions and confirmation-card text; the size note as the first line of the step 14 checkpoint hand-back and its loop-mode halt, with the loop-guardrail parity statement scoped to the shared guardrails and this halt listed as iterate-review-only; checkpoint pointer.
 - iterate-plan SKILL.md: playbook section (lens-skip guidance only) and checkpoint pointer.
-- Checks: a fixture showing a follow-up accepted risk behaves exactly like any accepted risk (doesn't halt loop mode, blocks Converge until confirmed), that its disposition carries the drafted title, repro, scope (XS or S), and reference in one edit, and that the confirmation card shows them; a size-note fixture per the acceptance below. If a follow-up can't honestly be scoped XS/S, the playbook says not to recommend deferral.
+- Checks: a fixture showing a follow-up accepted risk behaves exactly like any accepted risk (doesn't halt loop mode, blocks Converge until confirmed), that its disposition carries the drafted title, repro, scope (XS or S), and reference in one edit, and that the confirmation card shows them, including a reference supplied after the proposal's pass sealed (recorded in the current pass, shown on the card, with the sealed block untouched); a size-note fixture per the acceptance below. If a follow-up can't honestly be scoped XS/S, the playbook says not to recommend deferral.
 
 **Acceptance:**
 - `tools/check-all.sh` passes, including the new checks.
@@ -131,7 +131,7 @@ The 12-03 pass-8 security HIGH was introduced by a pass-7 fold. A security lens 
 
 ### R2 — Deferral becomes a way to avoid work
 "Card it" is easier than "fix it."
-**Mitigation:** a deferral is an accepted risk, so it inherits every existing guard: a posture-referencing rationale, human confirmation, the pushback anti-criteria, the trust-boundary exclusion, and the Converge hard gate. It also needs a drafted card body, and the confirmation card shows the follow-up reference, so the human sees whether a follow-up actually exists.
+**Mitigation:** a deferral is an accepted risk, so it inherits every existing guard: a posture-referencing rationale, human confirmation, the pushback anti-criteria, the trust-boundary exclusion, and the Converge hard gate. It also needs a drafted card body, and the confirmation card shows the draft and the most recently recorded follow-up reference (including `TBD`), unverified, for the human to judge.
 
 ### R3 — More prompts add friction
 Extra prompts could slow loops in the opposite direction.
@@ -879,3 +879,26 @@ Streaks: `ar-follow-up` entering 2 (P12, P13) → candidate **3**; `size-checkpo
 
 ### Lens run summary
 - architect: REVISE · product-manager: APPROVE
+
+## Codex review pass 15 — answers (2026-12-04) [HISTORICAL]
+
+### Verdict
+REVISE (architect REVISE · product-manager REVISE; no FAILED lenses)
+
+### Findings
+1. **A later reference would require editing a sealed disposition** — HIGH · lens: both: Pass 14's "records it in the disposition" can't reach a disposition sealed by an unattended pass or a *defer* checkpoint.
+   → Editor: incorporated — a later reference is recorded in the current open pass's `### Decision cards` entry for that `AR-<n>`; the card shows the most recent value; sealed blocks are untouched; confirming with `TBD` stays the human's call. The fixture covers it. [introduced_by_pass: 14] [component: ar-follow-up]
+2. **Skipping the only selected lens leaves an empty `--lenses`** — MEDIUM · lens: architect: Normal selection minus the agreed lens can be empty (e.g. `senior-dev` alone).
+   → Editor: incorporated — principle 3: if the remainder is empty, run normal selection. [introduced_by_pass: 13] [component: playbook-section]
+
+### Plan corrections applied
+- R2 mitigation (both): "the human sees whether a follow-up actually exists" → the card shows the draft and the most recently recorded reference (including `TBD`), unverified, for the human to judge.
+
+### Open-question answers
+- Q1–Q4 — both lenses: consistent with the plan text.
+
+### New questions Codex raised
+- None.
+
+### Lens run summary
+- architect: REVISE · product-manager: REVISE
