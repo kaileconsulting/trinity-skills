@@ -4,7 +4,7 @@
 
 Six months of running the trinity loops have produced three moves that make a review converge faster and cheaper. Kyle has been applying them by hand: **drop a lens that has approved twice in a row**, **card off an edge-case finding as a follow-up fix instead of folding it into an already-large loop**, and **split a diff that is too big to review well into phased work**. Agents that don't know about these moves don't use them, and on 2026-12-03 four large RLv2 loops (5.5k–9.3k-line diffs, 7–8 passes, all three lenses every pass) used 43% of the Team weekly allowance and 30% of the Plus one in about a day.
 
-This plan writes the three moves into the loop skills as a **playbook of recommendations, not rules**. iterate-review's playbook covers all three moves, and iterate-plan's covers lens skip only, since deferral and the size advisory are code-review moves. At the right moment the editor *suggests* the move with its reasoning, including reasons not to, and the human decides, on a decision card for deferral and size, or in conversation for lens skip. Nothing auto-applies. Two of the moves get a small mechanism in iterate-review: **accepted-risk with a follow-up** (the existing accepted-risk disposition, unchanged, plus a follow-up card reference, so "fix it later" uses rules the skill already has) and a **size advisory** card at the checkpoint. The third, lens skip, is **guidance only**: a playbook paragraph telling the agent it may suggest running a subset of lenses with the existing `--lenses` flag, ask first, and run normal selection before recommending Converge. There's no new runner flag and nothing enforced. (A mechanism was designed and reviewed over ten passes and dropped; see pass 10.)
+This plan writes the three moves into the loop skills as a **playbook of recommendations, not rules**. iterate-review's playbook covers all three moves, and iterate-plan's covers lens skip only, since deferral and the size advisory are code-review moves. At the right moment the editor *suggests* the move with its reasoning, including reasons not to, and the human decides: on the existing accepted-risk card for deferral, with the existing checkpoint choice for size, or in conversation for lens skip. Nothing auto-applies, and **no new card types or runner changes** are added. Deferral becomes **accepted-risk with a follow-up** (the existing accepted-risk disposition, unchanged, plus a follow-up card reference, so "fix it later" uses rules the skill already has), and size becomes a **note in the checkpoint recommendation**. The third, lens skip, is **guidance only**: a playbook paragraph telling the agent it may suggest running a subset of lenses with the existing `--lenses` flag, ask first, and run normal selection before recommending Converge. There's no new runner flag and nothing enforced. (A mechanism was designed and reviewed over ten passes and dropped; see pass 10.)
 
 Outcome: 2.7.0. Agents know they may suggest sitting a settled lens out, large loops get an explicit "split this or card that" prompt before they grow, and the 2.6.2 CHANGELOG's misleading "~1 point per pass" figure is corrected.
 
@@ -22,7 +22,7 @@ Outcome: 2.7.0. Agents know they may suggest sitting a settled lens out, large l
 
 1. **Ordinary loop, one lens settled (guidance only).** In a security-adjacent review, `security` approves at passes 1 and 2 while `qa` keeps finding things, and pass 2's folds touched only UI files. Following the playbook, the editor asks at the pass-2 checkpoint: "security has approved twice and the recent fixes are UI-only. Want me to run just senior-dev and qa (`--lenses`) for the next pass or two, and bring security back for the final pass?" The human agrees, and the editor does so. Before recommending Converge, it runs a pass with normal selection. Success: the playbook gives the agent this option and its conditions, the agent asks rather than acting on its own, and nothing in the skill enforces or tracks it.
 2. **Edge-case HIGH on a big loop.** At pass 5 of a 7k-line loop, qa raises a HIGH about a race in a non-core export path, introduced by pass 4's fold. The editor proposes `accepted-risk (AR-<n>, follow-up <ref>)` with a drafted follow-up card ("XS: export context check after serialization"), kept in the pass record. The human has the agent file it, following the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, …), then confirms with the resulting reference at the checkpoint, and the loop continues without growing the diff. Success: the HIGH is recorded with its `AR-<n>` id, a follow-up reference, and a drafted card body with a small scope (XS/S), and Converge is blocked until it is confirmed, exactly as for any accepted risk. Whether the follow-up then converges in 1–2 passes is an outcome to observe after release, not an acceptance condition.
-3. **Too big from the start.** A branch's pass-1 diff is 6,700 lines. At the pass-1 checkpoint, the editor shows a size card alongside the other checkpoint decisions: "Loops over 3,000 lines run 6+ passes far more often (24% at 5k+, 28% at 3–5k, vs 14% at 1–3k). Recommend splitting into phases via iterate-plan. Proceed anyway?" Success: the human makes the choice consciously before passes 2+, and the choice is logged. (Pass 1's spend has already happened; the scope summary showed the captured size before it started.)
+3. **Too big from the start.** A branch's pass-1 diff is 6,700 lines. At the pass-1 checkpoint, the editor's recommendation carries a size note: "This review is 6,700 reviewed lines. Loops over 3,000 lines run 6+ passes far more often (24% at 5k+, 28% at 3–5k, vs 14% at 1–3k). I recommend splitting into phases: choose Abort and start a phasing plan with `/create-plan`, or Continue to proceed." Success: the human makes the choice consciously before passes 2+, and the note plus the ordinary checkpoint choice are logged. (Pass 1's spend has already happened; the scope summary showed the captured size before it started.)
 
 ## Risk posture
 
@@ -38,14 +38,14 @@ A defective change degrades the review process itself, and the worst failure mod
 
 #### PF-shipbar — Ship bar
 
-Any change that drops a lens, defers a finding, or ends a loop **without a human decision point** blocks ship — the convergence gate and the decision-card contract are the trust boundary, and full rigor applies there regardless of posture. Every move in this plan is only ever *recommended* to the human: on a card for deferral and the size advisory, or by asking in conversation for lens skip. None auto-applies. The thresholds (3k diff lines, two consecutive approvals), playbook wording, and card copy can ship with logged accepted risks.
+Any change that drops a lens, defers a finding, or ends a loop **without a human decision point** blocks ship — the convergence gate and the decision-card contract are the trust boundary, and full rigor applies there regardless of posture. Every move in this plan is only ever *recommended* to the human: on the existing accepted-risk card for deferral, as a checkpoint recommendation for size, or by asking in conversation for lens skip. None auto-applies. The thresholds (3k diff lines, two consecutive approvals), playbook wording, and card copy can ship with logged accepted risks.
 
 ## Goals (MVP)
 
 - **G1 — Playbook section.** One "Loop economy" section in each loop skill, referenced from the checkpoint step. It names the moves, when each tends to help, and when not to use them. Lens skip lives here as guidance only (§1).
 - **G2 — Lens skip, as guidance.** The playbook tells the agent it may suggest running a subset of lenses with the existing `--lenses` flag once a lens has approved twice in a row and recent folds haven't touched its area. It must ask the human first and run a pass with normal selection before recommending Converge. No new flag, card, gate, or tracking. Both skills.
 - **G3 — Accepted-risk with a follow-up (iterate-review).** A deferral is an accepted risk whose fix is carded for later: `accepted-risk (AR-<n>, follow-up <ref>)`. It uses accepted-risk's existing lifecycle, confirmation card, accounting, and Converge gates **unchanged**. The only additions are the follow-up reference and a drafted card body. The reference is recorded as given, in any system (a tracker id or URL, or a repo file path), but a placeholder can't confirm.
-- **G4 — Size advisory.** At the checkpoint, a card appears when the reviewed diff (after exclusions, from the pass summary) exceeded 3,000 lines at pass 1, or first crosses 3,000 at a later pass. It recommends phased work via iterate-plan, with proceed as an option. A review creates at most one advisory event; an interrupted checkpoint re-presents that event's card. iterate-review only.
+- **G4 — Size advisory, as a checkpoint note.** At the first checkpoint whose pass reviewed more than 3,000 lines (after exclusions, from the pass summary) and whose log has no earlier size note, the checkpoint recommendation says so and recommends splitting into phases via the existing Abort plus `/create-plan`. The human answers with the ordinary checkpoint choice. No separate card. iterate-review only.
 - **G5 — Corrections.** The 2.6.2 CHANGELOG gets a big-diff note. The README describes the playbook.
 
 ## Non-goals (MVP)
@@ -54,7 +54,7 @@ Any change that drops a lens, defers a finding, or ends a loop **without a human
 - **No lens-skip mechanism.** No runner flag, skip card, selection-mode tracking, or Converge gate for skipped lenses. The guidance relies on the existing `--lenses` flag and the human's agreement.
 - **No change to convergence.** The existing rules stand unchanged: the Converge *recommendation* needs aggregate APPROVE, the human can still choose Converge against a Continue recommendation, and the existing hard gate blocks every Converge path while any `AR-<n>` (follow-up or not) is `proposed` or `reopened`. This plan adds no new Converge gate.
 - **No ticketing integration, no required tracker, no verification.** The editor drafts the follow-up card text. The skill never files anything: filing follows the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, a `TODO.md` convention), outside any card step. The skill records the reference given, any tracker's id or URL or a repo file path, and doesn't check it. A placeholder (`TBD`, empty, "later") is allowed while `proposed` but can never confirm.
-- **No auto-splitting of diffs.** The size card points to iterate-plan; it does not cut the branch.
+- **No auto-splitting of diffs.** The size note points to iterate-plan; it does not cut the branch.
 
 ## Approach
 
@@ -71,28 +71,27 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 - *The only additions:* the editor drafts a follow-up card body (title, repro, suggested scope XS/S) into the pass log beside the disposition, and records a follow-up reference. **The skill never files anything.** The draft lives in the pass record. Filing is done by the agent outside any card step, following the project's own instructions or skills for follow-ups (an Asana skill, a CLAUDE.md note, a `TODO.md` convention), typically when the human asks; the playbook points there. *Confirm* needs a reference already in hand, so no external write happens inside a card transition, and a rejected or deferred proposal files nothing. The skill records the reference as given and doesn't verify it. A placeholder (`TBD`, empty, "later") is allowed while `proposed`, but the confirmation card won't complete *confirm* until a non-placeholder reference is recorded.
 - *When the playbook recommends it:* edge-case findings that don't break core function, especially on loops already over ~3k lines or past pass 3, and especially fold-introduced ones (`introduced_by_pass` set). *When it doesn't:* the ship bar's trust boundaries (already excluded by accepted-risk's own rule); data loss or corruption; anything a short, correct fix resolves now (the existing anti-criterion against avoiding a small, honest fix applies unchanged).
 
-**3. Size advisory (iterate-review).**
-- *Count:* the **reviewed** line count from the pass summary's existing `diff_lines.reviewed` (after pass-log self-exclusion and any `--exclude`), because that's what the lenses read. The captured count is shown alongside it. Before pass 1, the scope summary iterate-review already prints shows the captured line count for information, with no card.
-- *When:* a checkpoint card, presented with the other checkpoint cards. A review creates at most **one advisory event**: at the **first checkpoint whose pass's reviewed count exceeds 3,000** and no advisory event exists yet (at pass 1 when it starts large). A later drop and re-crossing never creates another. `--once` runs have no checkpoint and are exempt, so an oversized `--once` pass followed by a normal invocation gets the card at that invocation's first checkpoint over the threshold. If the session is interrupted at the checkpoint, the same event's card is re-presented, under the ordinary checkpoint-card persistence (pending write before presentation, resolution in place).
-- *Card:* the recommendation is to split into phases via iterate-plan, citing the 14% → 24–28% evidence. The card records a decision only: **split** (end the review through the abort path, with a note naming the phasing plan to start via `/create-plan`), **proceed**, or **abort**. Narrowing isn't a card outcome. iterate-review's existing per-pass `--exclude` stays available on any pass (the editor may recommend it), under its ordinary rules and refusal handling, and is recorded in each pass header.
-- *Checkpoint order:* the size card is presented before the Continue/Converge/Abort choice, and that choice waits for its answer, even when the triggering pass already qualifies for Converge. *Proceed* returns to the normal checkpoint choices (including Converge, if otherwise allowed). *Split* and *abort* are terminal: once recorded, the closure is finished before any further fan-out or Converge, without re-presenting the card. Recovery is a **Setup-time check that runs first, before Setup's empty-diff exit**. It reads the resolved log's latest block whether it is `[IN PROGRESS]` or already `[HISTORICAL]`, and if it holds a resolved terminal size card without a matching final state, it completes the abort path. The split note and the aborted-state write are idempotent (written only if absent).
-- *Loop mode:* the card halts the loop until it is answered, because split and abort end the review.
+**3. Size advisory (iterate-review): a note in the checkpoint recommendation.**
+- *Count:* the **reviewed** line count from the pass summary's existing `diff_lines.reviewed` (after pass-log self-exclusion and any `--exclude`), because that's what the lenses read, with `diff_lines.original` shown alongside it. Before pass 1, the scope summary iterate-review already prints shows the captured line count for information.
+- *When:* at the **first checkpoint whose pass reviewed more than 3,000 lines** and whose log has no earlier size note. That's pass 1 when the review starts large, or the first later checkpoint over the threshold, including the first normal checkpoint after an oversized `--once` pass, since `--once` has no checkpoint. At most once per review. The pass block records `Size advisory: <reviewed> reviewed lines (<original> captured) > 3,000`.
+- *What it says:* the checkpoint recommendation cites the 14% → 24–28% evidence and recommends splitting into phases. **No new card or options:** *split* is the existing **Abort**, with a one-line note in the log naming the phasing plan to start via `/create-plan`, and *proceed* is Continue (or Converge, if otherwise allowed). The human's ordinary checkpoint choice is the logged decision. Narrowing stays available through the existing per-pass `--exclude`, which the editor may recommend. Interruption, empty diffs, and state files behave exactly as for any checkpoint today.
+- *Loop mode:* a pass whose checkpoint carries the size note halts the loop and hands back, so the human sees the recommendation.
 
-**4. Playbook section.** One section per skill, "Loop economy — moves the editor may recommend," with each move's evidence, triggers, anti-triggers, and card shape. iterate-review's covers all three moves, and iterate-plan's covers lens skip only (the guidance paragraph). The checkpoint step (14 in iterate-review; its iterate-plan sibling) points to it. No new shared machinery, so no parity rule. Accepted-risk with a follow-up and the size advisory are iterate-review-specific and listed as such.
+**4. Playbook section.** One section per skill, "Loop economy — moves the editor may recommend," with each move's evidence, triggers, anti-triggers, and how the human is asked (accepted-risk card, checkpoint note, or conversation). iterate-review's covers all three moves, and iterate-plan's covers lens skip only (the guidance paragraph). The checkpoint step (14 in iterate-review; its iterate-plan sibling) points to it. No new shared machinery, so no parity rule. Accepted-risk with a follow-up and the size advisory are iterate-review-specific and listed as such.
 
 ## Phasing
 
 ### Phase 0 — Loop economy playbook, follow-up accepted risks, size advisory (~3h)
 **Deliverables:**
-- iterate-review SKILL.md: playbook section (lens-skip guidance, follow-up deferral, size advisory); the accepted-risk follow-up form (reference, drafted card body, the placeholder-can't-confirm rule) in the dispositions and confirmation-card text; the size-advisory checkpoint card, including its Setup-time terminal-card recovery; checkpoint pointer.
+- iterate-review SKILL.md: playbook section (lens-skip guidance, follow-up deferral, size advisory); the accepted-risk follow-up form (reference, drafted card body, the placeholder-can't-confirm rule) in the dispositions and confirmation-card text; the size note in the step 14 checkpoint recommendation and its loop-mode halt; checkpoint pointer.
 - iterate-plan SKILL.md: playbook section (lens-skip guidance only) and checkpoint pointer.
-- Checks: a fixture showing a follow-up accepted risk behaves exactly like any accepted risk (doesn't halt loop mode, blocks Converge until confirmed), that a placeholder reference can't confirm, and that the pass record carries the drafted title, repro, and scope (XS or S) alongside the id and reference; size-advisory fixtures per the acceptance below. If a follow-up can't honestly be scoped XS/S, the playbook says not to recommend deferral.
+- Checks: a fixture showing a follow-up accepted risk behaves exactly like any accepted risk (doesn't halt loop mode, blocks Converge until confirmed), that a placeholder reference can't confirm, and that the pass record carries the drafted title, repro, and scope (XS or S) alongside the id and reference; a size-note fixture per the acceptance below. If a follow-up can't honestly be scoped XS/S, the playbook says not to recommend deferral.
 
 **Acceptance:**
 - `tools/check-all.sh` passes, including the new checks.
 - No path defers a finding or splits a review without a recorded human choice, and the lens-skip guidance says to ask first.
-- An unanswered size card holds the next pass (including in loop mode), an interrupted checkpoint re-presents the same advisory event, the Converge choice waits for the card even on an approving pass, *split* and *abort* each end the review (split with the phasing-plan note), and a resumed session finishes either closure without re-presenting the card, starting a pass, or offering Converge; *proceed* returns to the normal checkpoint choices.
-- Each skill's checkpoint step links to its playbook section, and each playbook covers exactly its skill's moves (iterate-review: all three; iterate-plan: lens-skip guidance), with when-to-recommend and when-not-to guidance for each.
+- The size note appears at the first checkpoint over 3,000 reviewed lines with no earlier note, including after an oversized `--once` pass, never twice in one review; it halts loop mode; and choosing Abort on it records the phasing-plan note. No new card type is added.
+- Each skill's checkpoint step links to its playbook section, and each playbook covers exactly its skill's moves (iterate-review: all three; iterate-plan: lens-skip guidance), with when-to-recommend and when-not-to guidance for each. The lens-skip paragraph specifically states: two consecutive APPROVEs from that lens; not after folds touching its territory or on trust-boundary code; the human's affirmative agreement before any narrowed `--lenses` pass (silence is not agreement); and a normal-selection pass before recommending Converge.
 - No runner file changes in this release.
 
 **Iterate-review:** YES (rationale: the follow-up form of accepted-risk and the size advisory change iterate-review's dispositions and checkpoint, next to the convergence trust boundary)
@@ -113,9 +112,9 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 
 ## Acceptance criteria
 
-- [ ] Deferral and the size advisory appear only as recommendations on decision cards with recorded outcomes; lens skip appears only as playbook guidance that says to ask first and to run normal selection before Converge.
+- [ ] Deferral appears only as a recommendation on the existing accepted-risk card, and the size advisory only as a checkpoint-recommendation note answered with the ordinary checkpoint choice; lens skip appears only as playbook guidance that says to ask first and to run normal selection before Converge.
 - [ ] A follow-up deferral is an `accepted-risk (AR-<n>, follow-up <ref>)` governed by accepted-risk's existing rules unchanged, its pass record carries the drafted title, repro, and scope, and a placeholder reference can't confirm it.
-- [ ] The size advisory is a checkpoint card using the summary's reviewed count, with at most one advisory event per review (the first checkpoint over 3k). An unanswered card holds the next pass.
+- [ ] The size note uses the summary's reviewed count, appears at most once per review (the first checkpoint over 3k with no prior note), and halts loop mode.
 - [ ] Each skill's checkpoint links to its playbook section.
 - [ ] `tools/check-all.sh` green; no runner changes.
 - [ ] CHANGELOG 2.7.0 + 2.6.2 correction; README updated.
@@ -130,9 +129,9 @@ The 12-03 pass-8 security HIGH was introduced by a pass-7 fold. A security lens 
 "Card it" is easier than "fix it."
 **Mitigation:** a deferral is an accepted risk, so it inherits every existing guard: a posture-referencing rationale, human confirmation, the pushback anti-criteria, the trust-boundary exclusion, and the Converge hard gate. It also needs a drafted card body and a real (non-placeholder) follow-up reference.
 
-### R3 — More cards add friction
-A new card type (size) could slow loops in the opposite direction.
-**Mitigation:** the size card is at most one event per review, presented with the other checkpoint cards. The follow-up form reuses the existing accepted-risk card, so it isn't a new card type. Lens skip adds no card; it's a conversational suggestion.
+### R3 — More prompts add friction
+Extra prompts could slow loops in the opposite direction.
+**Mitigation:** no new card types. The size note appears at most once per review, inside the existing checkpoint recommendation, and the follow-up form reuses the existing accepted-risk card. Lens skip adds no card; it's a conversational suggestion.
 
 ### R4 — The thresholds are folk wisdom
 **Mitigation:** both are stated as tunable, and their evidence is cited in the playbook (PF-shipbar allows them as logged accepted risks).
@@ -141,8 +140,8 @@ A new card type (size) could slow loops in the opposite direction.
 
 - **Q1.** Should a skip card be re-offered after a "keep" answer? **Moot (pass 10):** lens skip became guidance, with no card. (Answered at pass 1 by Kyle: yes, on each new streak-extending APPROVE.)
 - **Q2.** Should deferral (now: accepted-risk with a follow-up) be available in iterate-plan, where deferring a plan finding means moving it to Out of scope or a follow-up plan? **Answered (pass 1, both lenses agree):** no for MVP. Moving an item to Out of scope changes what the plan commits to, while a code-review DC tracks a known defect that remains in the shipped change.
-- **Q3.** Should the size advisory measure the reviewed diff (after `--exclude`) or the captured one? **Answered (pass 1, both lenses agree):** reviewed, with the captured count shown for disclosure. (Pass 3: the card moved to the checkpoint, so the count comes from the pass summary and `--preflight` was dropped.)
-- **Q4.** In loop mode, should a skip card halt the loop or queue for the next human checkpoint? **Lens-skip part moot (pass 10):** there's no skip card; the guidance applies at human checkpoints. **Size card:** it halts the loop at its checkpoint until answered, because split and abort end the review.
+- **Q3.** Should the size advisory measure the reviewed diff (after `--exclude`) or the captured one? **Answered (pass 1, both lenses agree):** reviewed, with the captured count shown for disclosure. (Pass 3: moved to the checkpoint, so the count comes from the pass summary and `--preflight` was dropped. Pass 11: it's a note in the checkpoint recommendation, not a card.)
+- **Q4.** In loop mode, should a skip card halt the loop or queue for the next human checkpoint? **Lens-skip part moot (pass 10):** there's no skip card; the guidance applies at human checkpoints. **Size note:** a pass whose checkpoint carries it halts loop mode and hands back.
 
 ## Out of scope
 
@@ -701,3 +700,51 @@ Streaks entering this pass: `skip-full-final-pass` 2 (P8, P9), `size-checkpoint-
 
 ### Lens run summary
 - architect: REVISE · product-manager: APPROVE
+
+## Codex review pass 11 — answers (2026-12-04) [HISTORICAL]
+
+### Verdict
+REVISE (architect REVISE · product-manager REVISE; no FAILED lenses)
+
+### Findings
+1. **An older state file can block terminal recovery** — HIGH · lens: architect: "Write the aborted state only if absent" fails when a prior `--once` or older abort already left a state file at that path.
+   → Editor: incorporated (by simplification) — no card terminal state or special state write; the ordinary Abort path. [introduced_by_pass: 10] [component: size-checkpoint-advisory]
+2. **Terminal recovery must follow log identity validation** — HIGH · lens: architect: Running the recovery check first in Setup could finish another review's split/abort before step 7's default-log collision check.
+   → Editor: incorporated (by simplification) — no Setup-time recovery; Setup order unchanged. [introduced_by_pass: 10] [component: size-checkpoint-advisory]
+3. **An empty diff can bypass an unanswered size card** — HIGH · lens: architect: A pending card is lost if the diff empties before resume (Setup step 3 exits first); `--once` ordering is undefined.
+   → Editor: incorporated (by simplification) — no pending card to lose; the note is part of an ordinary checkpoint. [introduced_by_pass: 10] [component: size-checkpoint-advisory]
+4. **Terminal size choices need an order relative to other cards** — MEDIUM · lens: architect: Choosing split while an accepted-risk card is also pending leaves sealing undefined.
+   → Editor: incorporated (by simplification) — no separate card to order. [introduced_by_pass: 10] [component: size-checkpoint-advisory]
+5. **G4 can suppress the advisory after an oversized `--once` pass** — HIGH · lens: product-manager (architect as a correction): G4 still says "first crosses", contradicting §3's first-eligible-checkpoint rule.
+   → Editor: incorporated (by simplification) — G4 rewritten to the same rule as §3 (first checkpoint over 3k with no prior note, `--once` exempt). [introduced_by_pass: 10] [component: size-checkpoint-advisory]
+6. **Lens-skip acceptance omits eligibility and affirmative consent** — MEDIUM · lens: product-manager: The check could pass with guidance allowing a suggestion after one approval or treating silence as consent.
+   → Editor: incorporated — the Phase 0 playbook check names two consecutive APPROVEs, the territory and trust-boundary limits, affirmative agreement (silence isn't agreement), and the normal-selection pass before Converge. [introduced_by_pass: 10] [component: playbook-section]
+
+retired: size-checkpoint-advisory (replaced by a checkpoint-recommendation note — new label `size-checkpoint-note`, streak 0)
+
+### Plan corrections applied
+- §4/Phase 0 parity (architect): `check-parity.py`'s `card-sixth-moment` check would break on a seventh card. Moot: no new card type is added.
+- TL;DR, use case 3, PF-shipbar, G4, Non-goals, §3, §4, Phase 0, acceptance, R3, Q3, Q4 (editor, invariant walk after the card): restated for the checkpoint note.
+
+### Open-question answers
+- **Q1** — architect: moot (guidance, no card). Matches the pass-10 note.
+- **Q2** — architect: iterate-review only for MVP. Consistent with prior passes.
+- **Q3** — architect: reviewed count, with the original disclosed and both persisted with the pending card. Folded via the card below.
+- **Q4** — architect: the size card halts loop mode until answered; lens skip has no card. Consistent.
+
+### New questions Codex raised
+- None.
+
+### Decision cards
+
+Streaks: `size-checkpoint-advisory` entering 2 (P9, P10) → candidate **3**; `playbook-section` 0 → 1; `ar-follow-up` 1 → 0 (no finding this pass).
+
+- **simplification card** (`size-checkpoint-advisory`, streak 3). Streak findings: P9-F4 abort acceptance (product-manager, MEDIUM, introduced_by_pass 7); P10-F2 terminal recovery after sealing (architect, HIGH, 7); P10-F5 `--once` path (architect, MEDIUM, 7); P11-F1 stale state file (architect, HIGH, 10); P11-F2 recovery before log validation (architect, HIGH, 10); P11-F3 empty diff loses a pending card (architect, HIGH, 10); P11-F4 order vs other cards (architect, MEDIUM, 10); P11-F5 G4 wording (product-manager, HIGH, 10). 8 of 8 fold-caused.
+  - Recommendation — **simplify (narrow)**: the size advisory stops being a separate card and becomes a **note in the ordinary checkpoint recommendation**. At the first checkpoint whose pass reviewed more than 3,000 lines (no earlier note in the log; `--once` has no checkpoint, so it's exempt), the pass block records `Size advisory: <reviewed> reviewed lines (<original> captured) > 3,000`, and the checkpoint's recommendation says so and recommends splitting. *Split* means choosing the existing **Abort**, with a one-line note naming the phasing plan to start via `/create-plan`. *Proceed* means choosing Continue or Converge as usual. The human's existing checkpoint choice is the logged decision. There's no pending card, no terminal state, and no new recovery: interruption, empty diffs, and stale state files behave exactly as today's checkpoint does. *Guarantee lost:* a separately recorded size decision (the checkpoint choice plus the note stand in for it). *Remaining layer:* the existing checkpoint and abort path. *Accounting:* P9-F4 resolved (ordinary Abort); P10-F2 resolved (no terminal card); P10-F5 resolved (first checkpoint over 3k with no prior note); P11-F1, P11-F2, P11-F3, and P11-F4 resolved (no recovery, no Setup reordering, no pending card, no card ordering); P11-F5 resolved (G4 rewritten to the same rule). The parity correction is moot (no new named card).
+  - Alternative — **simplify (remove)**: no size advisory at all in 2.7.0; the playbook says to mention size in prose. *Accounting:* all eight resolved by removal.
+  - Alternative — fold once more (Setup reordering, state-identity matching, and card ordering).
+  - Alternative — split the plan.
+  - chosen: simplify (narrow) — Kyle: "Checkpoint note". The size advisory is a note in the ordinary checkpoint recommendation (split = existing Abort + `/create-plan` note; proceed = Continue); no card, terminal state, or recovery rules; a loop-mode halt on the noted checkpoint. Label `size-checkpoint-advisory` retires; the replacement is `size-checkpoint-note`, streak 0.
+
+### Lens run summary
+- architect: REVISE · product-manager: REVISE
