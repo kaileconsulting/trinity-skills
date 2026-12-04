@@ -43,3 +43,41 @@ Recommendation: Continue (REVISE; folds unreviewed). Chosen: (L)oop from here �
 ### Diff snapshot reference
 
 Diff captured at 2026-12-04 16:27; head SHA `1a69ff8`.
+
+## Pass 2 — 2026-12-04 17:11 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 51 lines) · **Diff size:** 1838 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Hard rules still recommend Converge after a narrowed APPROVE** — HIGH · lens: senior-dev: the pass-1 fold qualified both checkpoints, but the Hard rules in both skills still say to suggest convergence on APPROVE with no further changes.
+   → Editor: incorporated — both Hard rules now suggest convergence only when the checkpoint's Converge recommendation holds (APPROVE, no further folds/changes, no open AR, not after a narrowed pass). Pass 1's fold missed this restatement (claims-vs-behavior sweep) [introduced_by_pass: 1] [component: lens-skip-guidance]
+2. **Resuming a narrowed APPROVE can lose the restore-normal-selection recommendation** — HIGH · lens: qa: a resumed editor sees only the lenses that ran and the runner's `forced via --lenses`, which doesn't distinguish a playbook skip from another override, and may recommend Converge.
+   → Editor: incorporated — "narrowed" is now defined by what ran, not why: any `--lenses` run with fewer lenses than normal selection would pick, whatever the reason, or any pass whose selection can't be established as normal (e.g. on resume). Both skills; no tracking added [introduced_by_pass: 1] [component: lens-skip-guidance]
+3. **Follow-up URLs can send credentials to later reviewers** — HIGH · lens: security: any URL is stored verbatim in the pass log, which later passes feed to Codex; a signed attachment URL would leak a bearer credential.
+   → Editor: incorporated — new "No secrets in follow-up fields" rule: references are stable ids, plain links or repo paths, never signed/expiring/token-bearing URLs; repros carry no credentials or personal data; record the bare id or `TBD` instead. Scenario 07 counterfactual; checker rule followup-no-secrets [introduced_by_pass: null] [component: follow-up-metadata]
+4. **Lens-skip comparison omits intent and posture changes** — MEDIUM · lens: senior-dev, security, qa: "what the lens actually received" is defined as the reviewed diff, but intent and risk posture (iterate-plan: the register and staged note) are composed separately; a PF-shipbar edit in an excluded plan changes the security lens's job with an identical diff.
+   → Editor: incorporated — iterate-review principle 3 compares the reviewed diff and the intent and risk posture composed with it (a PF-shipbar edit or new register entry counts); iterate-plan's compares the plan, staged note and register. Checker rule lens-skip-received-inputs [introduced_by_pass: 1] [component: lens-skip-guidance]
+5. **A reference supplied after confirmation has no log location** — MEDIUM · lens: senior-dev, qa: confirm with TBD → Continue → reference supplied next pass; no card entry exists for a confirmed AR, and the earlier ones are sealed.
+   → Editor: incorporated — with no card entry this pass (AR already confirmed), the reference is a record line `- follow-up reference (AR-<n>, confirmed): "<ref>"` in the current pass's Decision cards: not a card, no `chosen:` slot, no state change; the template comment allows it. Scenario 07 counterfactual; checker rule followup-confirmed-record-line [introduced_by_pass: 1] [component: follow-up-reference-path]
+6. **Follow-up values share delimiters with the accepted-risk record** — MEDIUM · lens: security: a repo path can contain the disposition's `)` and a title can contain the draft's `·` separators, so reconstructing the card is ambiguous even when the right line is read.
+   → Editor: incorporated — every follow-up value except the `TBD` keyword and the scope is a double-quoted literal with `\` and `"` escaped; template, move 2 and scenario 07 updated, with a delimiter-bearing-path counterfactual. Checker rule followup-quoted-literals [introduced_by_pass: null] [component: follow-up-metadata]
+7. **The size-note checker passes when the rule moves out of step 14** — MEDIUM · lens: qa: tools/check-loop-economy.py searches the whole skill; relocating the paragraph to step 15 still passes.
+   → Editor: incorporated — the checker extracts step 14 and requires the size-note rule, its loop halt and the narrowed-pass recommendation there; a new self-test relocates the paragraph to step 15 and asserts failure [introduced_by_pass: null] [component: loop-economy-checker]
+
+### Code corrections applied
+
+- docs/loop-economy-playbook-2026-12-04.md.handoff-prompt.md:7–11 — absolute path to another checkout; names the wrong implementation branch → relative link to the plan; names the impl branch and why it's a worktree
+- tools/test-checkers.py:373 — the weakened-fallback mutation removes the bare fallback phrase too, so it can't tell the strengthened rule from the old one → mutation now strips only the triggering conditions, leaving "run normal selection instead" intact
+
+### New questions Codex raised
+
+(none)
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-04 17:10; head SHA `dbd2d8c`.

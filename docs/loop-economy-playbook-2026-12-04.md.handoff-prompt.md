@@ -4,11 +4,11 @@
 Write three "loop economy" moves into the trinity loop skills, built almost entirely on existing machinery: (1) **accepted-risk with a follow-up** in iterate-review: a deferral is an ordinary `accepted-risk (AR-<n>, follow-up <ref>)` whose disposition also carries a drafted follow-up card body (title, repro, XS/S scope) and a reference, shown on the existing confirmation card for the human to judge (no enforcement, no new state); (2) a **size note** in iterate-review: the first line of the first checkpoint whose pass reviewed >3,000 lines, recommending a split (existing Abort + `/create-plan`), halting loop mode; (3) **lens-skip guidance**: a four-principle playbook paragraph in both skills (suggest `--lenses` minus a twice-approved lens, ask first, check changes since its last approval before every narrowed pass, normal selection before recommending Converge). **No runner changes, no new card types, no schema change.** Target: 2.7.0.
 
 ## Plan
-Full plan at: `/Users/adminformatics-pm/code/trinity-skills/docs/loop-economy-playbook-2026-12-04.md`
+Full plan at: [`loop-economy-playbook-2026-12-04.md`](loop-economy-playbook-2026-12-04.md) (this directory)
 Read the body (TL;DR through References) first. The 15 HISTORICAL pass blocks below it are the review record. Skim the Convergence section and pass 10 (where lens skip became guidance), and don't re-open settled decisions.
 
 ## Current step
-Phase 0, step 1: edit `iterate-review/SKILL.md` and `iterate-plan/SKILL.md` per the Phase 0 deliverables, then add fixtures and checks. Phase 0 is **Iterate-review: YES**: when the edits are done, run `/iterate-review --scope=branch` on this branch before Phase 1. Branch: `kyle/loop-economy-playbook`.
+Phase 0, step 1: edit `iterate-review/SKILL.md` and `iterate-plan/SKILL.md` per the Phase 0 deliverables, then add fixtures and checks. Phase 0 is **Iterate-review: YES**: when the edits are done, run `/iterate-review --scope=branch` on this branch before Phase 1. Branch: plan drafted on `kyle/loop-economy-playbook`; implemented on `kyle/loop-economy-impl` (a worktree, so SKILL.md edits don't go live through the installed symlinks until merge).
 
 ## Decisions already made (don't re-litigate)
 - Lens skip is **guidance only**: no `--skip-lenses` flag, skip card, `selection_mode`, or Converge gate (Kyle, pass 10, after ten passes of HIGHs on the mechanism).

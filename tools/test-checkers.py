@@ -372,7 +372,7 @@ def test_parity() -> None:
 
     # Pass-1 finding 6: weakening principle 3's fallback conditions in one
     # skill (keeping the bare "run normal selection instead") must be a gap.
-    cp.load = stripper("iterate-plan", "if any change touches that lens's area, or you can't tell what changed or what normal selection would pick, run normal selection instead")
+    cp.load = stripper("iterate-plan", "if any change touches that lens's area, or you can't tell what changed or what normal selection would pick, ")
     rc, out = loud(cp.main, [])
     cp.load = real_load
     record("parity: weakened lens-skip fallback conditions -> gap",
@@ -628,6 +628,18 @@ def test_loop_economy() -> None:
                                     "last line of the checkpoint hand-back"))
     record("loop-economy: size note moved off the first line detected",
            rc == 1 and "size-first-line" in failed_ids(out))
+
+    # Pass-2 finding 7: the size-note rule moved out of step 14 (wording
+    # intact) must fail on placement, not pass on presence.
+    para_start = text.index("    **Size note first, when due.**")
+    para_end = text.index("\n\n", para_start) + 2
+    para = text[para_start:para_end]
+    moved = text[:para_start] + text[para_end:]
+    anchor = "15. **If `--once` was set**"
+    moved = moved.replace(anchor, anchor + "\n\n" + para, 1)
+    rc, out = run_with(moved)
+    record("loop-economy: size-note rule relocated out of step 14 detected",
+           rc == 1 and "size-checkpoint-step" in failed_ids(out))
 
     rc, out = run_with(text + "\nseven named human-judgment moments\n")
     record("loop-economy: a seventh card is rejected",

@@ -35,7 +35,7 @@ RULES: list[tuple[str, str, list[str]]] = [
       r"accepted-risk \(ar-<n>, follow-up <ref>\)",
       r"lifecycle applies unchanged"]),
     ("followup-template", "the pass-log disposition template admits the follow-up form",
-     [r"accepted-risk \(ar-<n>\[, follow-up <ref \| tbd>\]\)"]),
+     [r"accepted-risk \(ar-<n>\[, follow-up \"<ref>\" \| tbd\]\)"]),
     ("followup-one-edit", "draft body and reference written in the disposition, in one edit",
      [r"title, repro, and suggested scope \(xs or s\)",
       r"in the disposition itself, in one edit"]),
@@ -53,6 +53,16 @@ RULES: list[tuple[str, str, list[str]]] = [
       r"and an accepted risk's follow-up fields \(title, repro, scope, reference\)"]),
     ("followup-ref-same-checkpoint", "a reference given during the proposing checkpoint uses the same path",
      [r"later in the same checkpoint \(e\.g\. during discuss on the proposing pass's own card\)"]),
+    ("followup-quoted-literals", "follow-up values are double-quoted literals",
+     [r"double-quoted literal with \\ and \" backslash-escaped"]),
+    ("followup-no-secrets", "no credential-bearing URLs or secrets in follow-up fields",
+     [r"no secrets in follow-up fields",
+      r"never a signed, expiring or token-bearing url"]),
+    ("followup-confirmed-record-line", "a reference for a confirmed AR is a record line, not a card",
+     [r"follow-up reference \(ar-<n>, confirmed\)",
+      r"which is not a card: it has no chosen: slot and changes no state"]),
+    ("lens-skip-received-inputs", "lens-skip compares diff, intent and posture actually received",
+     [r"and the intent and risk posture composed with it"]),
     ("followup-xs-s-only", "no deferral when the fix can't honestly be scoped XS/S",
      [r"can't honestly be scoped xs or s"]),
 
@@ -83,8 +93,6 @@ RULES: list[tuple[str, str, list[str]]] = [
     ("size-loop-halt", "the size note halts loop mode, iterate-review only",
      [r"size note \(iterate-review only - not a shared guardrail\)",
       r"loop auto-continue checks this first"]),
-    ("size-checkpoint-step", "step 14 opens with the size-note rule",
-     [r"size note first, when due"]),
 
     # --- no new machinery ---------------------------------------------------
     ("still-six-cards", "no new card type: still six named human-judgment moments",
@@ -93,6 +101,26 @@ RULES: list[tuple[str, str, list[str]]] = [
      [r"loop mode \+ the shared guardrails",
       r"iterate-review-only and outside the parity contract"]),
 ]
+
+# Rules that must hold INSIDE step 14 (the checkpoint), not merely somewhere
+# in the file: placement is the point (pass-2 finding 7).
+STEP14_RULES: list[tuple[str, str, list[str]]] = [
+    ("size-checkpoint-step", "step 14 carries the size-note rule and its loop halt",
+     [r"size note first, when due",
+      r"size note \(iterate-review only - not a shared guardrail\)"]),
+    ("narrowed-pass-in-checkpoint", "step 14 recommends Continue after a narrowed pass",
+     [r"after a narrowed pass \(a lens left out"]),
+]
+
+STEP14_START = r"14\. checkpoint - continue / converge / abort"
+STEP14_END = r"15\. if --once was set"
+
+
+def step14(norm: str) -> str:
+    """The normalised text of step 14 alone, or '' if its bounds are missing."""
+    m = re.search(STEP14_START + r"(.*?)" + STEP14_END, norm, re.S)
+    return m.group(1) if m else ""
+
 
 # Phrases that must NOT appear: new card counts or enforcement wording.
 FORBIDDEN: list[tuple[str, str, list[str]]] = [
@@ -126,13 +154,26 @@ def main() -> int:
         norm = normalise(fh.read())
 
     failed: list[str] = []
-    width = max(len(r[0]) for r in RULES + FORBIDDEN)
+    width = max(len(r[0]) for r in RULES + STEP14_RULES + FORBIDDEN)
     print("loop economy (iterate-review only)")
     for rule_id, desc, pats in RULES:
         missing = [p for p in pats if not re.search(p, norm)]
         print(f"  {'OK     ' if not missing else 'MISSING'}  {rule_id:<{width}}  {desc}")
         for p in missing:
             print(f"           -> no match for {p!r}")
+        if missing:
+            failed.append(rule_id)
+
+    print("\nstep 14 placement")
+    s14 = step14(norm)
+    if not s14:
+        print("  MISSING  step 14 bounds not found")
+        failed.append("step14-bounds")
+    for rule_id, desc, pats in STEP14_RULES:
+        missing = [p for p in pats if not re.search(p, s14)]
+        print(f"  {'OK     ' if not missing else 'MISSING'}  {rule_id:<{width}}  {desc}")
+        for p in missing:
+            print(f"           -> not in step 14: {p!r}")
         if missing:
             failed.append(rule_id)
 
@@ -165,7 +206,7 @@ def main() -> int:
     if failed:
         print(f"FAILED ({len(failed)}): {', '.join(failed)}")
         return 1
-    print(f"all {len(RULES) + len(FORBIDDEN) + len(FIXTURES)} loop-economy checks passed")
+    print(f"all {len(RULES) + len(STEP14_RULES) + len(FORBIDDEN) + len(FIXTURES)} loop-economy checks passed")
     return 0
 
 

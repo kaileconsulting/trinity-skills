@@ -1138,8 +1138,13 @@ performed by the runner, deterministically.
     - **After a narrowed pass** (a lens left out under the playbook's
       lens-skip guidance), recommend **Continue with normal selection**
       even when every other Converge condition holds; only a later
-      normal-selection pass can carry the Converge recommendation. This is
-      a recommendation, not a gate — the human's choices are unchanged.
+      normal-selection pass can carry the Converge recommendation. A pass
+      counts as narrowed when it ran **fewer lenses than normal selection
+      would pick** — so a `--lenses` run (its summary says `forced via
+      --lenses`) is narrowed, whatever the reason, unless it ran every
+      lens normal selection would pick — **or when you can't establish that
+      it ran normal selection** (e.g. a resumed session). This is a
+      recommendation, not a gate — the human's choices are unchanged.
 
     **Loop economy.** At each checkpoint, consider the playbook's one move
     for plan review — lens-skip guidance — and suggest it when it applies,
@@ -1424,7 +1429,9 @@ out a pass or two (the existing `--lenses` flag), under four principles:
 2. Ask the human first and get a clear yes. Never skip on your own, and
    silence isn't a yes.
 3. Before **every** narrowed pass, look at what has **changed since that
-   lens last approved** (folds, human edits, new trust-boundary work). If
+   lens last approved** (folds, human edits, new trust-boundary work),
+   in everything the lens receives — the plan, any staged note, and the
+   accepted-risks register composed with it. If
    any change touches that lens's area, or you can't tell what changed or
    what normal selection would pick, run normal selection instead.
    Otherwise `--lenses` is normal selection for the upcoming pass minus
@@ -1504,8 +1511,9 @@ exists. (A lens-skip mechanism was designed and dropped; see
   passes without prompting, but it is *not silent* — every pass appends its
   HISTORICAL block, and the loop always halts and returns to the human at
   APPROVE or any guardrail (step 10). Loop mode automates `Continue` only.
-- Skill never decides convergence. Suggests when verdict=APPROVE +
-  the editor reports no further changes; human always confirms. **Loop mode never
+- Skill never decides convergence. Suggests it only when step 10's
+  Converge recommendation holds (verdict=APPROVE, no further changes, no
+  open `AR-<n>`, and not after a narrowed pass); human always confirms. **Loop mode never
   auto-converges** — it stops at APPROVE and presents the Converge decision.
 - Fan-out is one Codex call per selected lens; the editor merges (semantic dedupe,
   worst-of verdict, lens attribution). A selected lens that fails after one

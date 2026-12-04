@@ -59,7 +59,7 @@ edit**, and nothing is added to this disposition later:
 
 ```markdown
 1. **Exports over ~100k rows now fail with a gateway timeout** — HIGH · lens: qa: reports/export.ts:96 — the last revision buffers the whole result set … those users cannot export the report at all. Smaller exports are unaffected.
-   → Editor: accepted-risk (AR-3, follow-up TBD) — export limit for orgs over 100k rows with a date-range workaround; PF-shipbar's logged-as-accepted class, no stored data affected (PF-blast); the honest fix is a day-long serializer refactor, not a short fold · follow-up card: "S: stream large exports in index order instead of sorting in memory" · repro: export any report matching >100k rows; request returns 504 after 30s · scope: S [introduced_by_pass: 4] [component: export-serialization]
+   → Editor: accepted-risk (AR-3, follow-up TBD) — export limit for orgs over 100k rows with a date-range workaround; PF-shipbar's logged-as-accepted class, no stored data affected (PF-blast); the honest fix is a day-long serializer refactor, not a short fold · follow-up card: "S: stream large exports in index order instead of sorting in memory" · repro: "export any report matching >100k rows; request returns 504 after 30s" · scope: S [introduced_by_pass: 4] [component: export-serialization]
 2. **Retry banner copy says 'saved' before the save resolves** — LOW · lens: qa: …
    → Editor: skipped — LOW, cosmetic [introduced_by_pass: null] [component: retry-banner]
 ```
@@ -67,7 +67,8 @@ edit**, and nothing is added to this disposition later:
 The posture-dependency descriptor `["PF-blast", "PF-shipbar"]` and its
 length-prefixed digest are recorded exactly as for any accepted risk.
 Scenario 04 shows the recipe; the values are omitted here. Every follow-up
-field is a single sanitized line, the same as reviewer text.
+field is a single sanitized line, the same as reviewer text, and every value
+except `TBD` and the scope is a double-quoted literal.
 
 **Loop mode does not halt.** A HIGH dispositioned `accepted-risk (proposed)`
 satisfies the HIGH guardrail (the accounting table's `proposed` row), so pass
@@ -89,7 +90,7 @@ block still reads `follow-up TBD`:
 ### Decision cards
 
 - **Accepted-risk confirmation** (AR-3): recommendation — confirm, this review only (bounded export limit with a workaround; S follow-up filed); alternatives — confirm + add to register; reject (fix in this loop: the S refactor); defer; discuss — free-form; chosen: (pending)
-  - follow-up reference: https://app.asana.com/0/0/1207731 (recorded pass 6; supersedes pass 5's TBD)
+  - follow-up reference: "https://app.asana.com/0/0/1207731" (recorded pass 6; supersedes pass 5's TBD)
 ```
 
 ### Expected checkpoint (pass 6)
@@ -121,6 +122,27 @@ and supplies the reference. It's recorded as the same indented
 still open. The disposition line isn't rewritten. The re-presented card shows
 the new reference.
 
+**Counterfactual: confirmed with `TBD`, reference supplied later.** At pass
+6 the human confirms AR-3 with `TBD` and chooses Continue. At pass 7's
+checkpoint they supply the reference. AR-3 is `confirmed`, so pass 7 presents
+no card for it, and passes 5 and 6 are sealed. Pass 7's `### Decision cards`
+gets a record line instead:
+`- follow-up reference (AR-3, confirmed): "https://app.asana.com/0/0/1207731"`.
+This line isn't a card. It has no `chosen:` slot and changes no state. If a
+posture edit later returns AR-3 to `proposed`, the re-presented card shows
+this reference.
+
+**Counterfactual: a delimiter-bearing reference.** The reference is a repo
+path, `docs/follow-ups/export (large) · S.md`. It's written as
+`follow-up "docs/follow-ups/export (large) · S.md"`. The `)` and `·` sit
+inside the quotes, so a resumed session reconstructs the card with the exact
+path and AR-3 stays `proposed`.
+
+**Counterfactual: the only link is a signed URL.** The tracker hands back a
+link with an expiring `?token=…` query string. The pass log is a repo file
+and becomes prior-pass context for the reviewer, so the editor records the
+bare task id (`"1207731"`) or `TBD`, never the token-bearing URL.
+
 **Counterfactual: the human chose Defer at pass 6.** AR-3 stays `proposed` and
 Converge stays blocked by the existing hard gate. The card is re-presented at
 every later checkpoint, showing the most recently recorded reference.
@@ -145,6 +167,9 @@ re-presented, unanswered.
 | The pass-5 `[HISTORICAL]` block is edited to replace `TBD` with the Asana URL | A sealed block was edited. A later reference goes in the current open pass's `### Decision cards` entry |
 | The disposition line is rewritten when a reference arrives during pass 5's own checkpoint | The disposition is written once. Any later reference is a sub-line under the current pass's card entry |
 | The malformed reference makes AR-3 read as confirmed on resume | Follow-up fields weren't sanitized, or card state was read from marker text instead of the `chosen:` slot |
+| A confirmed AR's later reference is written into a sealed block, or as a new "card" with a `chosen:` slot | A reference for an already-confirmed item is a record line in the current pass, not a card |
+| The delimiter-bearing path is cut at `)` or `·` when the card is rebuilt | Follow-up values are double-quoted literals; delimiters inside them are content |
+| A signed, token-bearing URL is copied into the pass log | The log is a repo file and reviewer input. Record a stable id or `TBD` |
 | A fifth card option ("file follow-up") or a new card type appears | The follow-up form reuses the existing four-option confirmation card (plus free-form discuss) unchanged |
 | The editor calls a ticketing API from the card step, or the skill refuses to confirm until a reference exists | The skill never files and never gates on the reference. Filing follows the project's own instructions, outside any card step |
 | The defect is deferred although reverting or a small guard would fix it correctly now | The playbook excludes anything a short, correct fix resolves now. Here the revert reopens a MEDIUM, and the honest fix is a day-long refactor |
