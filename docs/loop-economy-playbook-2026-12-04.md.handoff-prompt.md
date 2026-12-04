@@ -1,36 +1,30 @@
-# Handoff: Loop Economy Playbook — Plan
+# Handoff: Loop Economy Playbook (2.7.0) — implement Phase 0
 
 ## Summary
-Codify three moves Kyle has been applying by hand in the trinity loops as a **playbook of recommendations, never rules**. Each is suggested on a decision card with reasoning, including reasons not to, and nothing auto-applies: (1) **skip a lens** after two consecutive APPROVEs (new runner `--skip-lenses`, which subtracts after deterministic selection and reports `would_have_matched` so the editor can recommend reinstating it; both skills); (2) **`deferred-to-card`** disposition for edge-case findings fixed later in a small follow-up card (reuses the accepted-risk lifecycle and accounting rows exactly; card reference required; iterate-review only); (3) a **size advisory** card when the reviewed diff passes 3,000 lines at pass 1 or first crosses it mid-loop (recommend phasing via iterate-plan; iterate-review only). Also corrects the 2.6.2 CHANGELOG's diff-specific "~1 point per pass" figure. Target: 2.7.0.
-
-Plan drafted 2026-12-04 and **not yet reviewed**. The next step is `iterate-plan`.
+Write three "loop economy" moves into the trinity loop skills, built almost entirely on existing machinery: (1) **accepted-risk with a follow-up** in iterate-review: a deferral is an ordinary `accepted-risk (AR-<n>, follow-up <ref>)` whose disposition also carries a drafted follow-up card body (title, repro, XS/S scope) and a reference, shown on the existing confirmation card for the human to judge (no enforcement, no new state); (2) a **size note** in iterate-review: the first line of the first checkpoint whose pass reviewed >3,000 lines, recommending a split (existing Abort + `/create-plan`), halting loop mode; (3) **lens-skip guidance**: a four-principle playbook paragraph in both skills (suggest `--lenses` minus a twice-approved lens, ask first, check changes since its last approval before every narrowed pass, normal selection before recommending Converge). **No runner changes, no new card types, no schema change.** Target: 2.7.0.
 
 ## Plan
 Full plan at: `/Users/adminformatics-pm/code/trinity-skills/docs/loop-economy-playbook-2026-12-04.md`
-Read all of it. The Why section carries the evidence; the open questions Q1–Q4 have proposed answers for Codex to weigh.
+Read the body (TL;DR through References) first. The 15 HISTORICAL pass blocks below it are the review record. Skim the Convergence section and pass 10 (where lens skip became guidance), and don't re-open settled decisions.
 
 ## Current step
-Run `/iterate-plan` on the plan (Kyle's default workflow: braindump → clarify → Opus drafts → Kyle reviews → iterate-plan). Branch `kyle/loop-economy-playbook`; plan and this handoff are committed there. iterate-plan sources the risk register from committed HEAD, so the plan must stay committed before each review pass.
-
-**Symlink note:** `~/.claude/skills/iterate-*` point at this repo's checked-out branch. This branch is identical to `main` apart from these docs, so agents elsewhere are unaffected until Phase 0 code lands. Don't switch this folder to another branch mid-work without thinking about which skill version agents will run.
+Phase 0, step 1: edit `iterate-review/SKILL.md` and `iterate-plan/SKILL.md` per the Phase 0 deliverables, then add fixtures and checks. Phase 0 is **Iterate-review: YES**: when the edits are done, run `/iterate-review --scope=branch` on this branch before Phase 1. Branch: `kyle/loop-economy-playbook`.
 
 ## Decisions already made (don't re-litigate)
-- All three moves are recommendations on cards; Kyle chose this explicitly. PF-shipbar makes any auto-apply path a ship blocker.
-- 3,000 lines is the advisory threshold (evidence: share of loops running 6+ passes goes from 14% at 1–3k to 28% at 3–5k across 357 logs).
-- Deferral is available at any severity. It's playbook-encouraged for HIGH/MEDIUM edge cases on large or long loops, and HIGHs need explicit human confirmation.
-- The size advisory fires at pass 1 **and** on the first mid-loop crossing.
-- The 2.6.2 CHANGELOG correction is folded into Phase 1 (no separate PR).
-- Plan shape: Phase 0 code (Iterate-review YES), Phase 1 docs closeout (NO). Risk posture adapted from the simplification-gate plan; no accepted risks seeded.
+- Lens skip is **guidance only**: no `--skip-lenses` flag, skip card, `selection_mode`, or Converge gate (Kyle, pass 10, after ten passes of HIGHs on the mechanism).
+- Deferral **is** accepted-risk: same ids, lifecycle, card, accounting, and Converge gates; no separate disposition, no `summary_schema` bump, no reviewer-prompt line (pass 3). The skill never files tickets; the project's own instructions/skills do (pass 6). A `TBD` reference is shown on the card, not blocked (pass 14). A later reference is recorded in the current pass's Decision cards entry, never by editing a sealed block (pass 15).
+- The size advisory is a **checkpoint note**, not a card (pass 11): first line of the hand-back, before any card or question, stall card included (pass 14). Split intent through either Abort path logs the phasing-plan note. `--once` is exempt and doesn't carry its count forward.
+- Plan converged at pass 15 by Kyle's override of a REVISE (two wording fixes folded); Phase 0's iterate-review is the backstop.
 
-## Evidence sources (for re-checking numbers)
-- Memory: `reviewer-model-ab` (A/B recipe + post-pin big-diff analysis), `codex-quota` (two accounts: Team + Plus, swapped via `~/.codex/auth.json.*` backups; weekly resets Thursdays).
-- Stall example: `~/code/rlv2-wt-trainee-profile-access/docs/reviews/code-review-branch-feat-ccsg-official-block-members-2026-12-03.md` (pass 8 stall card).
-- Lens-drop backtest: 11 loops where a lens hit 2× APPROVE; none later raised an incorporated HIGH/MEDIUM. No lens hit 2× APPROVE in the 12-03 giant loops.
+## Shipped commits referenced by the plan
+- `3b0d3e5` — feat(runners): pin the reviewer to gpt-6.2-sol (2.6.2), whose CHANGELOG cost note Phase 1 corrects
+- `2b4e5a3` … `af2c125` — this plan's draft and its 15 review passes (docs only)
 
 ## Remaining risks
-- R1: a skipped lens misses a fold-introduced defect in its territory (12-03 pass-8 security HIGH came from a pass-7 fold). `would_have_matched` is the mitigation; keep it computed every pass.
-- Parity: lens skip is shared machinery and needs a `tools/check-parity.py` rule. Deferral and the size advisory are iterate-review-only and must be declared so.
-- Before merging, run the pre-merge doc sweep (README, both SKILL.md, `lenses/README.md`, CHANGELOG, memory).
+- **Parity:** `tools/check-parity.py` asserts shared wording (the `card-sixth-moment` check counts named cards, and the loop guardrails are declared shared). No new card is added, but the size-note loop halt is iterate-review-only, so scope the guardrail parity statement accordingly (Phase 0 deliverable).
+- **Symlinks:** `~/.claude/skills/iterate-*` point at this repo's checked-out branch, so SKILL.md edits go live for every project's agents as soon as they're saved. Keep edits coherent at each save, or work in a worktree.
+- **Codex quota:** check `plan_type`/`used_percent` in the newest `~/.codex/sessions` file before the iterate-review run (Plus weekly was ~45% on 12-04).
+- Before merge, run the pre-merge doc sweep: README, both SKILL.md files, `lenses/README.md`, CHANGELOG, memory.
 
 ## First action
-Read the plan, then iterate-review `SKILL.md` steps 9, 12 (accounting table and dispositions) and 14 (checkpoint and loop guardrails) so you can judge Codex's findings. Check how much of the Codex usage window is used first (`plan_type` and `used_percent` in the newest `~/.codex/sessions` file), since both accounts were heavily used on 12-03. Then invoke `/iterate-plan docs/loop-economy-playbook-2026-12-04.md`.
+Read the plan body, then read `iterate-review/SKILL.md` steps 12 (dispositions, accepted-risk confirmation card) and 14 (checkpoint, loop guardrails), and `iterate-plan/SKILL.md` step 10. Draft the "Loop economy" playbook section for iterate-review first. It's the anchor that every other edit points to.
