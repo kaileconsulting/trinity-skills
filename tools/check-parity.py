@@ -264,6 +264,10 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
     ("economy-ordered-rule-governs", "coverage-first governs; no skip suggestion after a narrowed pass",
      [r"the ordered rule (below|above) governs: after a narrowed pass \(approve or revise\) the recommendation is continue with normal selection, and the editor doesn't also suggest another skip at that checkpoint",
       r"the human may still ask for one - principles 2 and 3 apply as always"]),
+    ("economy-no-skip-prompt-in-loop", "loop mode never pauses to suggest a skip",
+     [r"in loop mode, never pause an auto-continuing pass to suggest a skip"]),
+    ("economy-name-missing-lenses", "coverage-first names the lenses that didn't run",
+     [r"names the normally selected lenses that didn't run, or says full coverage couldn't be established"]),
     ("economy-lens-skip-any-input", "principle 3 compares anything the lens would receive",
      [r"changed since that lens last approved in anything it would receive"]),
     ("economy-lens-skip-unenforced", "lens skip is unenforced and untracked",
@@ -408,7 +412,8 @@ CHECKPOINT_BOUNDS: dict[str, tuple[str, str]] = {
     "iterate-plan": (r"10\. checkpoint - continue / converge / abort / \(l\)oop", r"## on converge - sonnet-handoff"),
 }
 CHECKPOINT_RULES: list[tuple[str, str, list[str]]] = [
-    ("checkpoint-coverage-first", "the coverage-first ordered rule sits in the checkpoint step",
+    ("checkpoint-coverage-first", "the coverage-first rule sits in the checkpoint step, before the Converge branch",
+     # matched IN ORDER: coverage must come before the Converge branch
      [r"one ordered rule, evaluated top to bottom",
       r"coverage first\. if the pass under decision did not run every lens normal selection picks for its input",
       r"otherwise recommend converge when aggregate"]),
@@ -520,7 +525,14 @@ def main(argv: list[str]) -> int:
         absent = []
         for skill in SKILLS:
             cp_text = checkpoint_text(docs[skill][0], skill)
-            if not cp_text or not all(re.search(p, cp_text) for p in pats):
+            pos, ok = 0, bool(cp_text)
+            for p in pats:  # sequential: each pattern after the previous one
+                m = re.compile(p).search(cp_text, pos) if ok else None
+                if not m:
+                    ok = False
+                    break
+                pos = m.end()
+            if not ok:
                 absent.append(skill)
         if not absent:
             print(f"  OK          {rule_id:<{width}}  {desc}")

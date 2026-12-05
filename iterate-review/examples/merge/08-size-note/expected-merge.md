@@ -44,6 +44,14 @@ Split intent: phasing plan to start via /create-plan — first phase: export pip
 
 The state file records `final_action: aborted`, as for any abort.
 
+**Case A, interrupted.** Suppose the session stops right after the edit
+that recorded the Abort and the `Split intent:` line, before the pass is
+sealed. The resumed session finds the pass still open and re-presents the
+checkpoint (the split line records intent, not Abort state, and an ordinary
+checkpoint choice has never been persisted before acting). The human
+chooses Abort again. The existing split line is kept, and no second one is
+written.
+
 **Case A′ — same pass, Abort for another reason** ("wrong base branch").
 There's no split intent, so no `Split intent:` line is written. Everything
 else is identical.
@@ -62,9 +70,9 @@ loop mode. Folds grew the diff:
 At pass 3 two things are due at once. The size note comes first, then the
 non-convergence stall card:
 
-> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`, or **Continue** to proceed.
+> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose the stall card's **abort** and start a phasing plan with `/create-plan`, or **continue anyway** / **switch to manual** to proceed.
 >
-> *(then the non-convergence stall card with its cluster section)*
+> *(then the non-convergence stall card with its cluster section: recommendation **abort** (to split); alternatives continue anyway, switch to manual; or type to discuss)*
 
 The human picks the stall card's *abort* and says only "split it," with no
 first phase named. **One log edit** resolves the stall card to `chosen:
@@ -125,12 +133,14 @@ would carry the note, because the review has no earlier note.
 | Case B′'s fallback reads `otherwise Continue` or `otherwise Converge` | The fallback is the ordinary recommendation in full, which after a narrowed pass is Continue with normal selection |
 | The summary line says `Recommendation: Continue` under a split recommendation | The size note is the checkpoint's one recommendation: `Abort to split (size note); otherwise Continue` |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
+| Case B's note says "Continue", or the stall card recommends *continue anyway* under the split note | With the stall card, the note names that card's choices, and both recommend abort to split |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
 | A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |
 | A note at exactly 3,000 reviewed lines (Case A″) | The threshold is strictly more than 3,000 reviewed lines |
 | The note fires from `diff_lines.original` (e.g. 3,050 captured, 2,900 reviewed) | The count is `diff_lines.reviewed`, which is what the lenses actually read |
 | `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |
 | The stall card's `chosen: abort` and the `Split intent:` line are written in two edits | Split intent is written in the same edit as the Abort choice, so a crash can't separate them |
+| After the Case A interruption, a second `Split intent:` line, or the Abort completed without re-asking | The split line records intent only. Resume re-presents the checkpoint and keeps the one existing line |
 | Case B's split line names a guessed first phase, or the Abort waits for one | An unnamed first phase is `TBD`, never guessed and never a reason to delay the Abort |
 | The split line quotes an incident link or customer id from the conversation | The scope is an editor-written summary with no credentials, access links or personal data |
 | No `Split intent:` line in Case B | Split intent through either Abort path (ordinary or stall card) records it |

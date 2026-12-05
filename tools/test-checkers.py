@@ -405,6 +405,24 @@ def test_parity() -> None:
            rc == 1 and re.search(r"PARITY GAP\s+checkpoint-coverage-first", out) is not None
            and "not inside iterate-plan's checkpoint step" in out)
 
+    # Pass-6 finding 6: swapping the coverage and Converge branches (wording
+    # intact) in iterate-plan's checkpoint must fail on order.
+    def swapper(skill_name):
+        def _load(skill):
+            norm, lines = real_load(skill)
+            if skill == skill_name:
+                i = norm.index("1. coverage first.")
+                j = norm.index("2. otherwise recommend converge")
+                k = norm.index("3. otherwise recommend continue")
+                norm = norm[:i] + norm[j:k] + norm[i:j] + norm[k:]
+            return norm, lines
+        return _load
+    cp.load = swapper("iterate-plan")
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: Converge branch before coverage in the plan checkpoint -> gap",
+           rc == 1 and re.search(r"PARITY GAP\s+checkpoint-coverage-first", out) is not None)
+
     cp.RULES = [("bogus", "d", [r"one codex call per selected lens",
                                 r"zzz-cannot-match-zzz"])]
     rc, out = loud(cp.main, [])

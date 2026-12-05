@@ -198,3 +198,45 @@ Diff captured at 2026-12-04 21:10; head SHA `4926eb4`.
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 14:10; head SHA `6583cb8`.
+
+## Pass 6 — 2026-12-05 14:17 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 205 lines) · **Diff size:** 2282 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Plan checkpoint can recommend Converge with an invalidated register match** — HIGH · lens: senior-dev: iterate-plan's ordered rule lists full coverage, APPROVE, no pending changes and no open AR; an invalidated register match has no AR id and no pending edit, yet step 7 and the accounting table block Converge until it gets a fresh disposition.
+   → Editor: incorporated — iterate-plan's Converge branch now also requires no register-match invalidated without a fresh disposition (iterate-review's already did); both Hard rules now defer to the checkpoint rule "in full" instead of restating a subset. A gap carried from before this change, exposed by the pass-3 rewrite [introduced_by_pass: null] [component: checkpoint-converge-conditions]
+2. **Lens-skip suggestions can interrupt unattended loop mode** — MEDIUM · lens: senior-dev: the checkpoint tells the editor to suggest an eligible skip, and a skip needs a human yes, so asking would pause a REVISE pass that loop mode auto-continues.
+   → Editor: incorporated — both checkpoints: in loop mode the editor never pauses an auto-continuing pass to suggest a skip; it suggests one only when the loop has handed back; an unattended pass uses normal selection unless an already-agreed skip still covers it and principle 3 passes. Parity rule economy-no-skip-prompt-in-loop [introduced_by_pass: null] [component: lens-skip-guidance]
+3. **The checkpoint can omit which coverage is missing** — MEDIUM · lens: security: when coverage-first fires, the hand-back lists only the lenses that ran; a resumed checkpoint can show APPROVE without saying security was skipped or coverage couldn't be established.
+   → Editor: incorporated — when coverage-first fires, the hand-back names the normally selected lenses that didn't run, or says coverage couldn't be established (both skills). Parity rule economy-name-missing-lenses [introduced_by_pass: 3] [component: lens-skip-guidance]
+4. **The size note points to an unavailable choice when the stall card fires** — MEDIUM · lens: qa: the note says "choose Continue", but the stall card offers continue anyway / switch to manual, and the stall card's own recommendation can say continue right after the note says Abort.
+   → Editor: incorporated — when the stall card follows the size note, the note names that card's choices (abort to split; continue anyway / switch to manual to proceed) and the stall card recommends abort; scenario 08 Case B shows both; checker rule size-note-stall-card-choices [introduced_by_pass: null] [component: size-note-recommendation]
+5. **Resume doesn't say how to finish an ordinary Abort already recorded for a split** — MEDIUM · lens: qa: split intent is written with the ordinary Abort choice; a crash before sealing leaves the pass open and resume may re-ask the checkpoint.
+   → Editor: incorporated (by simplification) — card size-note-split, narrow: the split line records intent only, never Abort state; resume re-presents an open checkpoint like any other, keeps the existing line, never writes a second; scenario 08 adds the Case A interruption; checker patterns added [introduced_by_pass: 4] [component: size-note-split]
+6. **Parity passes when Converge is evaluated before coverage** — MEDIUM · lens: qa: check-parity matches the coverage and Converge clauses independently; swapping the two branches in iterate-plan step 10 still passes 99/99.
+   → Editor: incorporated — check-parity's checkpoint-scoped rules now match in order (coverage before the Converge branch); a self-test swaps the two branches in iterate-plan with wording intact and asserts a gap [introduced_by_pass: 4] [component: lens-skip-parity-check]
+
+### Code corrections applied
+
+- iterate-review/SKILL.md:396–406 — the Decision cards template's opening sentence says the section exists only when a card was presented → the opening now names both reasons the section is present
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (size-note-split, streak 3 — findings p4#4 MED [null], p5#4 MED [null], p5#5 MED [4], p6#5 MED [4]; 2 of 4 fold-caused): recommendation — simplify (narrow): the `Split intent:` line records intent only, never Abort state. On resume an open block is an interrupted checkpoint like any other: re-present it (the existing behavior for every ordinary Abort, whose choice was never persisted before acting), keep the existing split line, and never write a second one. Guarantee lost: a resumed session can't skip re-asking; covered by: the human re-choosing, with the split line already recorded. Accounting: p6#5 resolved (resume behavior stated); p4#4, p5#4, p5#5 already incorporated; alternatives — simplify (remove): drop the split-intent line (guarantee lost: the logged split intent; covered by: none — contradicts plan acceptance "an Abort the human says is to split records the phasing-plan note"; resolves p6#5 by deletion); fold once more (one sentence making the split line itself the settled-Abort record, so resume completes the abort path without asking); accept the risk (re-ask after a crash is pre-existing behavior); chosen: simplify (narrow) (label retained, streak 0)
+- **Accepted-risk confirmation** (AR-1, follow-up-reference-path, proposed pass 3): recommendation — confirm, this review only (stale-TBD display on an unverified reference; human judges the card); alternatives — confirm + add to register; reject (reopens; fix in this loop); defer; discuss — free-form; chosen: confirm, this review only (AR-1 confirmed; descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5)
+- **Accepted-risk confirmation** (AR-2, loop-economy-checker, proposed pass 4): recommendation — confirm, this review only (the checker is a documented drift alarm, not a proof); alternatives — confirm + add to register; reject (reopens; fix in this loop); defer; discuss — free-form; chosen: confirm, this review only (AR-2 confirmed; descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5)
+- **Non-convergence stall** (HIGH+MEDIUM 6 → 5 → 5 → 6 over passes 3–6; two consecutive non-decreasing transitions). Cluster section, last three passes by label (committed streak after pass 6): lens-skip-guidance p5 MED×2, p6 MED×2 — streak 2, one below the cluster threshold, 2, — one more HIGH/MEDIUM pass on it triggers the simplification card; size-note-split p4, p5, p6 MED — simplification card presented at pass 6 at streak 3, chosen: (pending); follow-up-metadata p4 HIGH, p5 HIGH — streak 0; lens-skip-parity-check p4, p6 MED — streak 1; size-note-recommendation p6 MED — streak 1; checkpoint-converge-conditions p6 HIGH — streak 1; loop-economy-checker p4 MED — simplification card presented at pass 4 at streak 3, chosen: accept the risk; loop-economy-pointer p4 MED — streak 0. Recommendation — switch to manual (pass 6's findings are folded; the remainder is fold-introduced edge cases, the playbook's stall pattern; run pass 7 as a checkpointed verification pass and decide there between converging and carding any residue as follow-up accepted risks); alternatives — continue anyway (loop resumes with a fresh comparison window; one auto-continued pass left in the budget); abort (review ends; folds stay committed, unreviewed since pass 6); discuss — free-form; chosen: continue anyway (loop resumes with a fresh two-transition comparison window; one auto-continued pass left in the budget)
+
+### Lens run summary
+
+- senior-dev: REVISE · security: APPROVE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 14:16; head SHA `b00dd89`.

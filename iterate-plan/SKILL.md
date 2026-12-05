@@ -1136,12 +1136,15 @@ performed by the runner, deterministically.
        recommend **Continue with normal selection**, whatever the verdict.
        (A recommendation, not a gate: the human's choices are unchanged.
        This is how the lens-skip guidance's principle 4 reaches the
-       checkpoint.)
+       checkpoint.) When this fires, the hand-back **names the normally
+       selected lenses that didn't run**, or says full coverage couldn't be
+       established.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
        APPROVE`, no lens is `FAILED`, the editor has no further changes
-       pending, and **no `AR-<n>` remains in `proposed` or `reopened`
-       state** (step 8's accounting table). One full-coverage APPROVE +
-       no-further-changes + no open accepted-risk item is enough.
+       pending, no `register-match` was invalidated without receiving a
+       fresh disposition, and **no `AR-<n>` remains in `proposed` or
+       `reopened` state** (step 8's accounting table). One full-coverage
+       APPROVE meeting these conditions is enough.
     3. Otherwise recommend **Continue**. Never auto-decide convergence.
 
     **Loop economy.** At each checkpoint, consider the playbook's one move
@@ -1150,7 +1153,11 @@ performed by the runner, deterministically.
     narrowed pass (APPROVE or REVISE) the recommendation is Continue with
     normal selection, and the editor doesn't also suggest another skip at
     that checkpoint. The human may still ask for one — principles 2 and 3
-    apply as always (a clear yes, and the changes check). See [Loop economy — moves the editor may
+    apply as always (a clear yes, and the changes check). **In loop mode,
+    never pause an auto-continuing pass to suggest a skip:** suggest one
+    only when the loop has already handed back to the human; an unattended
+    pass runs normal selection unless a skip the human already agreed to
+    still covers it and principle 3's check passes. See [Loop economy — moves the editor may
     recommend](#loop-economy--moves-the-editor-may-recommend). It never
     auto-applies.
 
@@ -1513,8 +1520,8 @@ exists. (A lens-skip mechanism was designed and dropped; see
   HISTORICAL block, and the loop always halts and returns to the human at
   APPROVE or any guardrail (step 10). Loop mode automates `Continue` only.
 - Skill never decides convergence. Suggests it only when step 10's
-  ordered rule reaches Converge (the pass ran every normally selected
-  lens, verdict=APPROVE, no further changes, no open `AR-<n>`); human always confirms. **Loop mode never
+  ordered rule reaches Converge (every condition there, in full); human
+  always confirms. **Loop mode never
   auto-converges** — it stops at APPROVE and presents the Converge decision.
 - Fan-out is one Codex call per selected lens; the editor merges (semantic dedupe,
   worst-of verdict, lens attribution). A selected lens that fails after one
