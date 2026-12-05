@@ -1141,8 +1141,12 @@ performed by the runner, deterministically.
        established.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
        APPROVE` **covers the current content** — the plan at the
-       checkpoint is what the runner captured for the lenses (no fold or
-       human edit since that capture; if you can't establish that, it
+       checkpoint, **and the register and any staged note supplied with
+       it**, is what the runner captured for the lenses (no fold or human
+       edit since that capture, ignoring only the editor's own pass-log
+       writes for this pass — the pass log lives in the plan file, so a
+       clean APPROVE whose only change is this pass's own block still
+       covers the current content; if you can't establish that, it
        doesn't) — the editor has no further changes pending, no lens is
        `FAILED`, and **nothing
        this skill defines as Converge-blocking is open**: for example an

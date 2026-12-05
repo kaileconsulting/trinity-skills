@@ -92,6 +92,8 @@ RULES: list[tuple[str, str, list[str]]] = [
      [r"is reused when the resumed checkpoint is rendered"]),
     ("size-resume-order", "on resume the note renders before any pending checkpoint card",
      [r"rendered before any \(pending\) checkpoint card is re-presented"]),
+    ("size-fallback-after-cards", "the note carries only the split recommendation; the fallback comes after cards",
+     [r"the note carries the split recommendation; the ordinary fallback is stated only in the final summary line, after the checkpoint's cards are answered"]),
     ("size-one-recommendation", "the size note is the checkpoint's one recommendation",
      [r"it is the checkpoint's one recommendation",
       r"recommendation: abort to split \(size note\); otherwise <the ordinary recommendation, in full>",

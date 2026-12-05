@@ -135,7 +135,9 @@ this reference.
 **Counterfactual: a delimiter-bearing reference.** The reference is a repo
 path, `docs/follow-ups/export (large) - S.md`. It's written inside a code
 span, so the `)` is content, and a resumed session reconstructs the card with
-the exact path. AR-3 stays `proposed`.
+the exact path. AR-3 stays `proposed`. A path with a leading or trailing
+space in any component (` docs/x.md `) is rejected by screening, because a
+code span would hide those spaces, and the reference stays `TBD`.
 
 **Counterfactual: Markdown in a supplied title.** The reviewer's title is
 `See [the fix](https://evil.example) first`. It's shown inside a code span,

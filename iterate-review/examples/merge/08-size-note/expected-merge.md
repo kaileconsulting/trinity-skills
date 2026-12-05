@@ -28,11 +28,17 @@ Size advisory: 6703 reviewed lines (6912 captured) > 3,000
 **Expected checkpoint hand-back.** The first line is the note. One `AR-1` is
 proposed, so its confirmation card follows the note and doesn't precede it:
 
-> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`, or **Continue** to proceed.
+> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`; otherwise proceed with the ordinary choice in the summary below.
 >
 > *(then the AR-1 confirmation card)*
 >
 > Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: Abort to split (size note); otherwise Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
+
+The summary's fallback is written after AR-1's card is answered. Here the
+pass is REVISE, so it's Continue either way. Had the pass been a
+full-coverage APPROVE, confirming AR-1 would make it `…otherwise Converge`,
+and deferring it would leave `…otherwise Continue`. The first-line note
+never states a fallback, so it can't contradict the summary.
 
 The human answers AR-1's card, then chooses **Abort** and says "splitting
 this into phases — the export pipeline first." The pass seals `[HISTORICAL]` with one extra line, because
@@ -142,6 +148,7 @@ would carry the note, because the review has no earlier note.
 | Case B's note says "Continue", or the stall card recommends *continue anyway* under the split note | With the stall card, the note names that card's choices, and both recommend abort to split |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
 | A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |
+| The first-line note says "or Continue to proceed" and the summary later says "otherwise Converge" | The note carries only the split recommendation; the fallback is stated once, after the cards |
 | A note at exactly 3,000 reviewed lines (Case A″) | The threshold is strictly more than 3,000 reviewed lines |
 | The note fires from `diff_lines.original` (e.g. 3,050 captured, 2,900 reviewed) | The count is `diff_lines.reviewed`, which is what the lenses actually read |
 | `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |

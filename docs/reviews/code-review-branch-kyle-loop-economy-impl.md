@@ -353,3 +353,38 @@ Recommendation: Continue (REVISE; pass 9's folds unreviewed). H+M flat at 3 over
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 15:56; head SHA `0d109c4`.
+
+## Pass 10 — 2026-12-05 16:32 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 360 lines) · **Diff size:** 2523 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Writing the plan's own pass log makes every approval look stale** — HIGH · lens: senior-dev, qa: iterate-plan's pass log lives in the plan file and step 8 opens the pass block before the checkpoint, so "the plan at the checkpoint is what the runner captured" fails on every clean pass.
+   → Editor: incorporated — the freshness comparison ignores only the editor's own pass-log writes for this pass; iterate-plan says so explicitly (its pass log lives in the plan file, so a clean APPROVE whose only change is this pass's block still covers the current content); parity pattern requires it. A regression introduced by pass 9's fold [introduced_by_pass: 9] [component: checkpoint-converge-conditions]
+2. **Converge can be recommended after the review's risk posture changes** — HIGH · lens: security: the current-content check compares the plan or diff, but the posture and register are supplied separately; a register entry revoked (or a governing plan's PF-shipbar changed) during fan-out leaves the reviewed artifact unchanged.
+   → Editor: incorporated — the comparison now includes the posture and register supplied with the reviewed content (iterate-plan: the register and any staged note); parity pattern requires it [introduced_by_pass: 9] [component: checkpoint-converge-conditions]
+3. **The size note commits to a fallback before confirmation can change it** — MEDIUM · lens: senior-dev, qa: the first-line note carries the ordinary fallback, but confirming or deferring the accepted-risk cards that follow can change it from Continue to Converge.
+   → Editor: incorporated — the note carries only the split recommendation ("otherwise proceed with the ordinary choice in the summary below"); the fallback appears once, in the final summary after the cards; scenario 08 Case A explains confirm vs defer; checker rule size-fallback-after-cards [introduced_by_pass: 2] [component: size-note-recommendation]
+4. **A valid follow-up path can lose significant spaces on the card** — LOW · lens: qa: a repo path with a leading or trailing space passes screening but a code span strips one space from each end.
+   → Editor: incorporated — no follow-up value has a leading or trailing space, and a repo path has no component starting or ending with one (the classed-exclusion rule); scenario 07 notes it [introduced_by_pass: null] [component: follow-up-metadata]
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; pass 10's folds unreviewed). H+M flat at 3 over passes 7–10; checkpoint-converge-conditions at streak 2 (one below the cluster threshold, 2, — one more HIGH/MEDIUM pass on it triggers the simplification card). Chosen: Abort (pause; resume later with a fresh head or after the weekly quota reset). Pass 10's folds are committed but unreviewed; AR-1 and AR-2 are confirmed; nothing is proposed or reopened.
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 16:31; head SHA `f9ca6b0`.
