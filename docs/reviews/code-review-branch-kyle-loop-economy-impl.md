@@ -162,3 +162,39 @@ Diff captured at 2026-12-04 17:15; head SHA `c614bf2`.
 ### Diff snapshot reference
 
 Diff captured at 2026-12-04 21:10; head SHA `4926eb4`.
+
+## Pass 5 — 2026-12-05 14:12 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 170 lines) · **Diff size:** 2204 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **The follow-up workflow gives conflicting instructions on screening references** — HIGH · lens: security: move 2 requires establishing a link is safe before recording it, then says the skill adds no reference rule and records the reference without checking it; read literally, an access link could be written before the human sees the card.
+   → Editor: incorporated — screening and verification are now separate: the skill never looks a reference up or verifies it, but screens its form locally before every write (an access link becomes its id or `TBD` before reaching the log); "adds no reference rule" replaced by "nothing gates the card's options on the reference"; checker rule followup-screen-not-verify [introduced_by_pass: 4] [component: follow-up-metadata]
+2. **A checkpoint can recommend restoring a lens and skipping it again** — MEDIUM · lens: senior-dev, qa: after a narrowed pass (APPROVE or REVISE) the skipped lens may still qualify under the playbook, while the coverage-first rule requires Continue with normal selection; no precedence is stated.
+   → Editor: incorporated — both checkpoints state the ordered rule governs: after a narrowed pass (APPROVE or REVISE) the recommendation is Continue with normal selection and the editor doesn't also suggest another skip; the human may still ask for one (principles 2 and 3 apply). New parity rule economy-ordered-rule-governs [introduced_by_pass: 3] [component: lens-skip-guidance]
+3. **The coverage rule leaves the selection input ambiguous when exclusions apply** — MEDIUM · lens: senior-dev: "normal selection picks for its input" could be read against the reviewed diff, but step 9 selects from the original diff; an excluded section that is the only security trigger could make a forced pass look like full coverage.
+   → Editor: incorporated — iterate-review's coverage rule now says selection reads the original diff before exclusions (step 9), the same basis as the next pass's `--lenses` calculation; principle 3's change check stays on what the lens receives; checker rule coverage-original-diff; parity pattern admits the review-only aside [introduced_by_pass: 3] [component: lens-skip-guidance]
+4. **Split-intent logging can carry private conversation details into reviewer prompts** — MEDIUM · lens: security: the first-phase scope comes from the Abort conversation with only a one-line constraint; an incident link or customer id could reach the repo log and later prompts.
+   → Editor: incorporated — the first-phase scope is an editor-written one-line summary with no credentials, access links or personal data; scenario 08 wrong-result row; checker rule size-split-scope-safe [introduced_by_pass: null] [component: size-note-split]
+5. **Abort to split requires a first-phase scope the operator may not have supplied** — MEDIUM · lens: qa: "split it" gives no first-phase scope, yet the same-edit rule requires one; the editor must guess, write an incomplete record, or delay the Abort.
+   → Editor: incorporated — the line is `— first phase: <scope | TBD>`; an unnamed first phase is `TBD`, never guessed and never a reason to delay the Abort; scenario 08 Case B now has the human say only "split it" [introduced_by_pass: 4] [component: size-note-split]
+6. **Both fixture checks pass when scenario 07 loses its reviewer response** — LOW · lens: qa: check-loop-economy checks only expected-merge.md; check-examples validates whatever files exist.
+   → Editor: incorporated — check-loop-economy requires scenario 07's linked `pass-5.qa.response.json` (FIXTURE_FILES) [introduced_by_pass: null] [component: loop-economy-checker]
+
+### Code corrections applied
+
+- tools/check-parity.py:570 — checkpoint-scoped failures are added to gaps but the summary denominator counts only RULES (prints 96/97 when all whole-file rules pass) → the total now counts checkpoint-scoped rules and says so ("99/99 rules in parity (incl. 1 checkpoint-scoped)")
+- iterate-review/SKILL.md:396 — the Decision cards template says the section exists only when a card was presented, but move 2 allows a standalone reference record line for a confirmed risk → the template comment says the record line may be the section's only entry
+
+### New questions Codex raised
+
+(none)
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 14:10; head SHA `6583cb8`.

@@ -57,6 +57,15 @@ RULES: list[tuple[str, str, list[str]]] = [
      [r"a reference is only a tracker id, a stable item link with no query string and no credential anywhere in it",
       r"no follow-up field ever carries credentials or personal data",
       r"when you can't establish that a link is safe to record, record the tracker id or tbd"]),
+    ("followup-screen-not-verify", "references are screened locally before every write, never looked up",
+     [r"never looks a reference up or verifies it",
+      r"locally and before every write, is screen the reference's form"]),
+    ("size-split-scope-safe", "split scope is editor-written, secret-free, TBD when undecided",
+     [r"first phase: <scope \| tbd>",
+      r"editor-written one-line summary with no credentials, access links or personal data",
+      r"never guessed, and never a reason to delay the abort"]),
+    ("coverage-original-diff", "coverage is judged on the original diff (step 9)",
+     [r"selection reads the original diff, before exclusions"]),
     ("followup-chosen-at-fold-time", "the follow-up form is chosen at fold time, only presented at the checkpoint",
      [r"an accepted risk with a follow-up is chosen at fold time in step 12",
       r"never first at the checkpoint"]),
@@ -133,6 +142,11 @@ FORBIDDEN: list[tuple[str, str, list[str]]] = [
      [r"--skip-lenses"]),
 ]
 
+# Companion files each worked example links to; a missing one fails.
+FIXTURE_FILES: dict[str, list[str]] = {
+    "07-follow-up-accepted-risk": ["pass-5.qa.response.json"],
+}
+
 FIXTURES: list[tuple[str, list[str]]] = [
     ("07-follow-up-accepted-risk",
      [r"what a wrong result looks like", r"accepted-risk \(ar-3, follow-up tbd\)",
@@ -199,6 +213,8 @@ def main() -> int:
         with open(path, encoding="utf-8") as fh:
             fx = normalise(fh.read())
         missing = [p for p in pats if not re.search(p, fx)]
+        missing += [f"file {f}" for f in FIXTURE_FILES.get(name, [])
+                    if not os.path.exists(os.path.join(MERGE, name, f))]
         print(f"  {'OK     ' if not missing else 'MISSING'}  {name}")
         for p in missing:
             print(f"           -> no match for {p!r}")

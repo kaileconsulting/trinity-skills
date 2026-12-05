@@ -258,8 +258,12 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
      [r"run a normal-selection pass before you recommend converge\. the human's checkpoint choices are unchanged"]),
     ("economy-coverage-first", "the checkpoint's ordered rule checks lens coverage before Converge",
      [r"one ordered rule, evaluated top to bottom",
-      r"coverage first\. if the pass under decision did not run every lens normal selection picks for its input - any lens left out, whatever the reason - or you can't establish that it did, recommend continue with normal selection",
+      # iterate-review adds a "(step 9: original diff ...)" aside after "input"
+      r"coverage first\. if the pass under decision did not run every lens normal selection picks for its input( \([^)]*\))? - any lens left out, whatever the reason - or you can't establish that it did, recommend continue with normal selection",
       r"otherwise recommend converge when aggregate"]),
+    ("economy-ordered-rule-governs", "coverage-first governs; no skip suggestion after a narrowed pass",
+     [r"the ordered rule (below|above) governs: after a narrowed pass \(approve or revise\) the recommendation is continue with normal selection, and the editor doesn't also suggest another skip at that checkpoint",
+      r"the human may still ask for one - principles 2 and 3 apply as always"]),
     ("economy-lens-skip-any-input", "principle 3 compares anything the lens would receive",
      [r"changed since that lens last approved in anything it would receive"]),
     ("economy-lens-skip-unenforced", "lens skip is unenforced and untracked",
@@ -567,8 +571,9 @@ def main(argv: list[str]) -> int:
                 print(f"              {skill}: {digest[:64]}")
 
     print()
-    ok = len(RULES) - len(gaps) - len(missing)
-    print(f"{ok}/{len(RULES)} rules in parity; "
+    total = len(RULES) + len(CHECKPOINT_RULES)
+    ok = total - len(gaps) - len(missing)
+    print(f"{ok}/{total} rules in parity (incl. {len(CHECKPOINT_RULES)} checkpoint-scoped); "
           f"{len(SHARED_BIN_FILES) - len(drifted)}/{len(SHARED_BIN_FILES)} "
           f"shared files byte-identical")
     if gaps:

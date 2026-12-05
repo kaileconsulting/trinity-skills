@@ -35,11 +35,11 @@ proposed, so its confirmation card follows the note and doesn't precede it:
 > Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: Abort to split (size note); otherwise Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
 
 The human answers AR-1's card, then chooses **Abort** and says "splitting
-this into phases." The pass seals `[HISTORICAL]` with one extra line, because
+this into phases — the export pipeline first." The pass seals `[HISTORICAL]` with one extra line, because
 the human gave split intent:
 
 ```markdown
-Split intent: phasing plan to start via /create-plan — phase 1: the export pipeline; UI follows
+Split intent: phasing plan to start via /create-plan — first phase: export pipeline
 ```
 
 The state file records `final_action: aborted`, as for any abort.
@@ -66,9 +66,11 @@ non-convergence stall card:
 >
 > *(then the non-convergence stall card with its cluster section)*
 
-The human picks the stall card's *abort* and says "split it." **One log
-edit** resolves the stall card to `chosen: abort` and adds the `Split
-intent:` line, as in Case A. If the session stops right after that edit,
+The human picks the stall card's *abort* and says only "split it," with no
+first phase named. **One log edit** resolves the stall card to `chosen:
+abort` and adds `Split intent: phasing plan to start via /create-plan —
+first phase: TBD`. The editor doesn't guess a scope or hold the Abort open
+to ask for one. If the session stops right after that edit,
 the resumed session finds both, exactly once. There is no state where the
 Abort is settled but the split intent is missing.
 
@@ -129,6 +131,8 @@ would carry the note, because the review has no earlier note.
 | The note fires from `diff_lines.original` (e.g. 3,050 captured, 2,900 reviewed) | The count is `diff_lines.reviewed`, which is what the lenses actually read |
 | `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |
 | The stall card's `chosen: abort` and the `Split intent:` line are written in two edits | Split intent is written in the same edit as the Abort choice, so a crash can't separate them |
+| Case B's split line names a guessed first phase, or the Abort waits for one | An unnamed first phase is `TBD`, never guessed and never a reason to delay the Abort |
+| The split line quotes an incident link or customer id from the conversation | The scope is an editor-written summary with no credentials, access links or personal data |
 | No `Split intent:` line in Case B | Split intent through either Abort path (ordinary or stall card) records it |
 | The note appears at a `--once` exit, or a later pass inherits the `--once` count | `--once` has no checkpoint and doesn't carry its count forward |
 | The skill creates the phasing plan or cuts the branch | The note points to `/create-plan`; the human starts it |

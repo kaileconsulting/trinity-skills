@@ -1146,7 +1146,11 @@ performed by the runner, deterministically.
 
     **Loop economy.** At each checkpoint, consider the playbook's one move
     for plan review — lens-skip guidance — and suggest it when it applies,
-    with its reasons not to. See [Loop economy — moves the editor may
+    with its reasons not to. **The ordered rule above governs:** after a
+    narrowed pass (APPROVE or REVISE) the recommendation is Continue with
+    normal selection, and the editor doesn't also suggest another skip at
+    that checkpoint. The human may still ask for one — principles 2 and 3
+    apply as always (a clear yes, and the changes check). See [Loop economy — moves the editor may
     recommend](#loop-economy--moves-the-editor-may-recommend). It never
     auto-applies.
 
