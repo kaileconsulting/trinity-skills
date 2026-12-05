@@ -1140,12 +1140,15 @@ performed by the runner, deterministically.
        selected lenses that didn't run**, or says full coverage couldn't be
        established.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
-       APPROVE`, no lens is `FAILED`, the editor has no further changes
-       pending, no `register-match` was invalidated without receiving a
-       fresh disposition, no `needs_human` question remains open (deferred
-       or unanswered), and **no `AR-<n>` remains in `proposed` or
-       `reopened` state** (step 8's accounting table). One full-coverage
-       APPROVE meeting these conditions is enough.
+       APPROVE` **covers the current content** — no material change was
+       applied after the lenses ran — no lens is `FAILED`, and **nothing
+       this skill defines as Converge-blocking is open**: for example an
+       `AR-<n>` in `proposed` or `reopened` (step 8's accounting table), a
+       `register-match` invalidated without a fresh disposition, a deferred
+       or unanswered `needs_human` question, or a `(pending)` card. The
+       blockers stay defined where they live; this rule doesn't re-list
+       them exhaustively. One full-coverage APPROVE meeting this is
+       enough.
     3. Otherwise recommend **Continue**. Never auto-decide convergence.
 
     **Loop economy.** At each checkpoint, consider the playbook's one move

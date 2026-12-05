@@ -277,3 +277,41 @@ Loop budget reached (6 auto-continued passes since activation at pass 1): "hit c
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 14:24; head SHA `591753c`.
+
+## Pass 8 — 2026-12-05 15:20 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 284 lines) · **Diff size:** 2429 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **A full-coverage APPROVE can recommend Converge after an unreviewed fold** — HIGH · lens: senior-dev: a lens can APPROVE with a correction; once the editor applies it, every listed condition passes though the lenses reviewed the pre-edit snapshot. The cap guardrail already treats an unreviewed material fold as a reason to Continue.
+   → Editor: incorporated (by simplification) — card checkpoint-converge-conditions, narrow: rule 2 in both skills now requires the APPROVE to cover the current content (no material fold/correction after the lenses ran), no FAILED lens, and nothing this skill defines as Converge-blocking open, with examples instead of an exhaustive list; parity rule checkpoint-converge-catch-all replaces checkpoint-open-questions-block. A gap carried from before this change [introduced_by_pass: null] [component: checkpoint-converge-conditions]
+2. **The stall card can hide the recommendation to restore lens coverage** — MEDIUM · lens: senior-dev: when size note, stall card and a narrowed pass coincide, the note switches to the stall card's choices and nothing carries the missing-lens disclosure or the normal-selection recommendation.
+   → Editor: incorporated — when the coverage branch also fired, the size note (with the stall card) names the lenses that didn't run and its proceed choices read *continue anyway (with normal selection)* / *switch to manual*; checker pattern added [introduced_by_pass: 6] [component: size-note-recommendation]
+3. **A resumed checkpoint can seal a split record the operator withdrew** — MEDIUM · lens: qa: resume re-presents an interrupted ordinary Abort and unconditionally keeps the split line; if the operator now chooses Continue or aborts for another reason, the sealed log still says to start a phasing plan.
+   → Editor: incorporated — on resume of an ordinary Abort, the edit recording the new choice reconciles the split line: kept (still splitting), first phase updated (changed), removed (Continue or another-reason Abort); never a second line; scenario 08 Case A interruption rewritten with all three outcomes; checker patterns added [introduced_by_pass: 6] [component: size-note-split]
+
+### Code corrections applied
+
+- iterate-review/examples/merge/08-size-note/expected-merge.md:47 — the interruption example says the edit recorded Abort, then says the ordinary choice was never persisted → rewritten: the log records the choice and split line, and resume treats an open ordinary checkpoint as needing a fresh choice
+- iterate-review/examples/merge/README.md:34 — scenario 07's summary describes permitted links as query-string-free, omitting the no-credentials rule → now "a stable item link with no query string and no credential anywhere in it"
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (checkpoint-converge-conditions, streak 3 — findings p6#1 HIGH [null], p7#1 HIGH [null], p8#1 HIGH [null]; 0 of 3 fold-caused — each is a Converge blocker the restated list omitted, all gaps carried from before this change): recommendation — simplify (narrow): stop enumerating blockers in rule 2; it reads "recommend Converge when the full-coverage APPROVE covers the **current** content (no material fold or correction applied after the lenses ran), no lens is FAILED, and **nothing this skill defines as Converge-blocking is open** (e.g. an AR in proposed/reopened, an invalidated register-match, a deferred needs_human question)"; guarantee lost: none — the blockers remain defined where they live; covered by: their own rules. Accounting: p8#1 resolved (current-content clause); p6#1, p7#1 subsumed by the catch-all; alternatives — simplify (remove): drop the restated predicate and point rule 2 at step 12's accounting table only (guarantee lost: the checkpoint's one-place summary; covered by: step 12; resolves p8#1 only if the table gains the current-content condition, which it lacks); fold once more (add the material-fold clause to the list); accept-the-risk omitted (PF-shipbar: the convergence gate is a named trust boundary); chosen: simplify (narrow) (label retained, streak 0)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; pass 8's folds unreviewed). No size note (1230 reviewed lines). Lens-skip: security approved at passes 6–8, but the changes since touch checkpoint text (PF-shipbar's trust boundary), so no skip suggested. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: APPROVE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 15:19; head SHA `13639d5`.
