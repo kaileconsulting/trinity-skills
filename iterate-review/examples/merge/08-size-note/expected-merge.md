@@ -66,9 +66,11 @@ non-convergence stall card:
 >
 > *(then the non-convergence stall card with its cluster section)*
 
-The human picks the stall card's *abort* and says "split it." The stall card
-resolves `chosen: abort`, and the block gets the `Split intent:` line, the
-same as in Case A.
+The human picks the stall card's *abort* and says "split it." **One log
+edit** resolves the stall card to `chosen: abort` and adds the `Split
+intent:` line, as in Case A. If the session stops right after that edit,
+the resumed session finds both, exactly once. There is no state where the
+Abort is settled but the split intent is missing.
 
 **Counterfactual: the human chose *continue anyway* instead.** Pass 4 reviews
 3,520 lines. **No note**, because pass 3 already carries one, and only a note
@@ -82,6 +84,12 @@ approved. The note is due, and the ordinary recommendation after a narrowed
 pass is Continue with normal selection. The fallback carries it in full:
 
 > Pass 4: APPROVE across senior-dev, qa (narrowed: security left out), 0 findings, 0 corrections. Recommendation: Abort to split (size note); otherwise Continue with normal selection. Choose: (C)ontinue / (V)Converge / (A)bort.
+
+## Case A″ — exactly at the threshold
+
+A pass reviews exactly 3,000 lines (3,140 captured). The threshold is
+**strictly more than** 3,000 reviewed lines, so there's no note, no `Size
+advisory:` line, and no loop halt. The captured count doesn't matter.
 
 ## Case C — interrupted before the checkpoint was shown
 
@@ -117,8 +125,10 @@ would carry the note, because the review has no earlier note.
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
 | A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |
+| A note at exactly 3,000 reviewed lines (Case A″) | The threshold is strictly more than 3,000 reviewed lines |
 | The note fires from `diff_lines.original` (e.g. 3,050 captured, 2,900 reviewed) | The count is `diff_lines.reviewed`, which is what the lenses actually read |
 | `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |
+| The stall card's `chosen: abort` and the `Split intent:` line are written in two edits | Split intent is written in the same edit as the Abort choice, so a crash can't separate them |
 | No `Split intent:` line in Case B | Split intent through either Abort path (ordinary or stall card) records it |
 | The note appears at a `--once` exit, or a later pass inherits the `--once` count | `--once` has no checkpoint and doesn't carry its count forward |
 | The skill creates the phasing plan or cuts the branch | The note points to `/create-plan`; the human starts it |

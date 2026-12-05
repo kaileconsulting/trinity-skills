@@ -396,6 +396,27 @@ FORBIDDEN: list[tuple[str, str, dict[str, list[str]]]] = [
 ]
 
 
+# Rules whose PLACEMENT is the point: they must hold inside each skill's
+# checkpoint step, not merely somewhere in the file (pass-4 finding 3). Bounds
+# are matched against normalised text: (start, end) per skill.
+CHECKPOINT_BOUNDS: dict[str, tuple[str, str]] = {
+    "iterate-review": (r"14\. checkpoint - continue / converge / abort", r"15\. if --once was set"),
+    "iterate-plan": (r"10\. checkpoint - continue / converge / abort / \(l\)oop", r"## on converge - sonnet-handoff"),
+}
+CHECKPOINT_RULES: list[tuple[str, str, list[str]]] = [
+    ("checkpoint-coverage-first", "the coverage-first ordered rule sits in the checkpoint step",
+     [r"one ordered rule, evaluated top to bottom",
+      r"coverage first\. if the pass under decision did not run every lens normal selection picks for its input",
+      r"otherwise recommend converge when aggregate"]),
+]
+
+
+def checkpoint_text(norm: str, skill: str) -> str:
+    start, end = CHECKPOINT_BOUNDS[skill]
+    m = re.search(start + r"(.*?)" + end, norm, re.S)
+    return m.group(1) if m else ""
+
+
 def normalise(text: str) -> str:
     text = text.replace("*", "").replace("`", "")
     text = text.replace("—", "-").replace("–", "-").replace("≥", ">=")
@@ -487,6 +508,23 @@ def main(argv: list[str]) -> int:
                 _, lines = docs[skill]
                 where = first_line_matching(pats_for(patterns, skill)[0], lines)
                 print(f"              {skill}/SKILL.md:{where}")
+
+    # -- checkpoint-scoped rules: must hold inside each checkpoint step -------
+    print()
+    print("checkpoint-scoped rules (inside each skill's checkpoint step)")
+    for rule_id, desc, pats in CHECKPOINT_RULES:
+        absent = []
+        for skill in SKILLS:
+            cp_text = checkpoint_text(docs[skill][0], skill)
+            if not cp_text or not all(re.search(p, cp_text) for p in pats):
+                absent.append(skill)
+        if not absent:
+            print(f"  OK          {rule_id:<{width}}  {desc}")
+        else:
+            gaps.append(rule_id)
+            print(f"  PARITY GAP  {rule_id:<{width}}  {desc}")
+            for skill in absent:
+                print(f"              -> not inside {skill}'s checkpoint step")
 
     # -- forbidden phrases: must be absent -----------------------------------
     print()

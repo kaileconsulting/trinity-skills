@@ -101,7 +101,7 @@ and it **shows** the follow-up fields:
 
 > **AR-3** · HIGH · `reports/export.ts:96` — exports over ~100k rows time out (introduced by pass 4)
 > Rationale: export limit for <2% of orgs, date-range workaround; PF-blast / PF-shipbar logged-as-accepted.
-> Follow-up: `S: stream large exports in index order instead of sorting in memory` · repro: `export >100k rows -> 504 after 30s` · scope S · reference: `https://app.asana.com/0/0/1207731`
+> Follow-up: `S: stream large exports in index order instead of sorting in memory` · repro: `export any report matching >100k rows; request returns 504 after 30s` · scope S · reference: `https://app.asana.com/0/0/1207731`
 > 1. **Confirm, this review only** (Recommended)
 > 2. Confirm + add to register
 > 3. Reject (reopens; fix it in this loop)
@@ -145,8 +145,10 @@ backtick or a line break is paraphrased by the editor so it fits.)
 **Counterfactual: the only link is a signed URL.** The tracker hands back a
 link with an expiring `?token=…` query string. The pass log is a repo file
 and becomes prior-pass context for the reviewer, so the editor records the
-bare task id (`1207731`) or `TBD`. A reference is never a link with a
-query string.
+bare task id (`1207731`) or `TBD`. The same goes for a private share link
+with its token in the **path** (`/share/9f3k…/task/1207731`): it has no query
+string, but it carries a credential, so it's never recorded. When the editor
+can't tell whether a link grants access, it records the id or `TBD`.
 
 **Counterfactual: the human chose Defer at pass 6.** AR-3 stays `proposed` and
 Converge stays blocked by the existing hard gate. The card is re-presented at
@@ -176,7 +178,7 @@ unanswered.
 | A confirmed AR's later reference is written into a sealed block, or as a new "card" with a `chosen:` slot | A reference for an already-confirmed item is a record line in the current pass, not a card |
 | The delimiter-bearing path is cut at `)` when the card is rebuilt | Follow-up values sit in code spans; delimiters inside them are content |
 | The Markdown title renders as a clickable link on the card | Follow-up values are always shown in code spans, so Markdown in them stays literal |
-| A signed, token-bearing URL is copied into the pass log | A reference is an id, a link without a query string, or a repo path. Record the id or `TBD` |
+| A signed or token-in-path share URL is copied into the pass log | A reference never carries a credential anywhere in it. Record the id or `TBD` |
 | A fifth card option ("file follow-up") or a new card type appears | The follow-up form reuses the existing four-option confirmation card (plus free-form discuss) unchanged |
 | The editor calls a ticketing API from the card step, or the skill refuses to confirm until a reference exists | The skill never files and never gates on the reference. Filing follows the project's own instructions, outside any card step |
 | The defect is deferred although reverting or a small guard would fix it correctly now | The playbook excludes anything a short, correct fix resolves now. Here the revert reopens a MEDIUM, and the honest fix is a day-long refactor |

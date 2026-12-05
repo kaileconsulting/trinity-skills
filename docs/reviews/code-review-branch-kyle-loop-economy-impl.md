@@ -124,3 +124,41 @@ Diff captured at 2026-12-04 17:10; head SHA `dbd2d8c`.
 ### Diff snapshot reference
 
 Diff captured at 2026-12-04 17:15; head SHA `c614bf2`.
+
+## Pass 4 — 2026-12-04 21:11 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 131 lines) · **Diff size:** 2065 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **A query-free follow-up link can still carry an access credential** — HIGH · lens: senior-dev, security, qa: a tracker share link can carry a bearer token in its path or fragment; it passes "a link without a query string", is written to the repo log before confirmation, and is sent to later reviewers.
+   → Editor: incorporated — a reference is now a tracker id, a stable item link with no query string and no credential anywhere in it (path, fragment or query; never a share or access link), or a repo path; no follow-up field ever carries credentials or personal data; when a link's safety can't be established, record the id or `TBD`. Scenario 07 adds a token-in-path share link; checker rule followup-reference-forms extended. The pass-3 narrow left this gap [introduced_by_pass: 3] [component: follow-up-metadata]
+2. **The checkpoint can first consider a follow-up after the disposition is written** — MEDIUM · lens: senior-dev: step 14's Loop economy pointer invites recommending a follow-up accepted risk at the checkpoint, but the draft and reference must be in the original step-12 disposition.
+   → Editor: incorporated — step 14's pointer now applies only the checkpoint moves (size note; lens skip for the next pass) and says the follow-up form is chosen at fold time in step 12 and only presented at the checkpoint; move 2's "when to recommend" says the same; checker rule followup-chosen-at-fold-time [introduced_by_pass: null] [component: loop-economy-pointer]
+3. **Plan parity passes when the coverage-first rule leaves the checkpoint** — MEDIUM · lens: senior-dev: check-parity matches the ordered rule anywhere in the skill; moving it out of iterate-plan step 10 still passes 97/97.
+   → Editor: incorporated — check-parity gains checkpoint-scoped rules with per-skill step bounds; checkpoint-coverage-first must hold inside each checkpoint step; a self-test moves the whole intact rule out of iterate-plan step 10 and asserts a gap [introduced_by_pass: 3] [component: lens-skip-parity-check]
+4. **An interruption can lose split intent after the stall card is resolved** — MEDIUM · lens: qa: the Abort choice and the `Split intent:` line are separate writes; a crash between them leaves a settled Abort with no record of the split.
+   → Editor: incorporated — the `Split intent:` line is written in the same log edit as the Abort choice (stall-card resolution or checkpoint choice); scenario 08 Case B and a wrong-result row cover the interruption; checker pattern added [introduced_by_pass: null] [component: size-note-split]
+5. **The size-note checker misses an inclusive threshold at the checkpoint** — MEDIUM · lens: qa: changing step 14 to "at least 3,000" still passes because the strict threshold remains in the playbook; scenario 08 has no exactly-3,000 case.
+   → Editor: accepted-risk (AR-2) — via the simplification card's *accept the risk*. The checker is a documented drift alarm, not a proof (its docstring says so); mutation-proofing every operative detail of the step-14 wording is out of scope, and the read-not-run fixtures plus review passes remain. PF-shipbar allows checker and playbook wording to ship with logged accepted risks; no path defers a finding or ends a loop without a human decision. Scenario 08 still gains Case A″ (exactly 3,000 reviewed lines → no note). Descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5. State: proposed [introduced_by_pass: 2] [component: loop-economy-checker]
+
+### Code corrections applied
+
+- iterate-review/examples/merge/07-follow-up-accepted-risk/expected-merge.md:104 — the rendered card paraphrases the persisted repro → the card now shows the exact persisted repro
+- tools/test-checkers.py:611 — loop-economy self-tests leave their temp directory behind → cases run in try/finally with shutil.rmtree; nine leftover dirs from earlier runs removed
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (loop-economy-checker, streak 3 — findings p2#7 MED [null], p3#7 MED [2], p4#5 MED [2]; 2 of 3 fold-caused): recommendation — simplify (narrow): pin step 14's size-note rule as one canonical sentence (threshold, first-line ordering, loop halt) matched whole inside step 14, so any change to it fails; guarantee lost: freedom to reword that sentence without touching the checker; covered by: n/a (deliberate). Accounting: p4#5 resolved (the strict threshold is inside the canonical sentence; plus an exactly-3,000 fixture case); p2#7, p3#7 already incorporated. Alternatives — simplify (remove): drop step-14 placement checks and rely on the read-not-run fixtures and the review loop; guarantee lost: placement drift alarm; covered by: Codex review passes only. Accounting: p4#5 not resolved by the checker (moot). Fold once more: add a threshold pattern and a mutation test. Accept the risk: the checker is a documented drift alarm, not a proof, and mutation-proofing every operative detail is out of scope; chosen: accept the risk (finding 5 → AR-2, proposed; exactly-3,000 fixture case added anyway. Label retained, streak 0)
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-04 21:10; head SHA `4926eb4`.

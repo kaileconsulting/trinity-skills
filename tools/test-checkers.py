@@ -23,6 +23,7 @@ import io
 import os
 import re
 import sys
+import shutil
 import tempfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -384,6 +385,26 @@ def test_parity() -> None:
     record("parity: dropped empty-remainder fallback -> gap",
            rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
 
+    # Pass-4 finding 3: the intact coverage-first rule moved out of
+    # iterate-plan's checkpoint step must fail on placement.
+    def mover(skill_name):
+        def _load(skill):
+            norm, lines = real_load(skill)
+            if skill == skill_name:
+                # move the whole ordered rule, intact, to after the step
+                i = norm.index("one ordered rule, evaluated top to bottom:")
+                j = norm.index("never auto-decide convergence.", i) + len("never auto-decide convergence.")
+                rule = norm[i:j]
+                norm = norm[:i] + norm[j:] + " ## appendix " + rule
+            return norm, lines
+        return _load
+    cp.load = mover("iterate-plan")
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: coverage-first rule moved out of the plan checkpoint -> gap",
+           rc == 1 and re.search(r"PARITY GAP\s+checkpoint-coverage-first", out) is not None
+           and "not inside iterate-plan's checkpoint step" in out)
+
     cp.RULES = [("bogus", "d", [r"one codex call per selected lens",
                                 r"zzz-cannot-match-zzz"])]
     rc, out = loud(cp.main, [])
@@ -594,6 +615,12 @@ def test_runners() -> None:
 # check-loop-economy.py
 # ---------------------------------------------------------------------------
 
+def failed_ids(out: str) -> set[str]:
+    """The ids on a checker's own FAILED summary line, nothing else."""
+    m = re.search(r"^FAILED \(\d+\): (.+)$", out, re.M)
+    return set(m.group(1).split(", ")) if m else set()
+
+
 def test_loop_economy() -> None:
     le = load(os.path.join(TOOLS, "check-loop-economy.py"), "le")
     real_skill, real_merge = le.SKILL, le.MERGE
@@ -603,12 +630,14 @@ def test_loop_economy() -> None:
     rc = quiet(le.main)
     record("loop-economy: baseline passes", rc == 0, f"exit {rc}")
 
-    def failed_ids(out: str) -> set[str]:
-        """The ids on the checker's own FAILED summary line, nothing else."""
-        m = re.search(r"^FAILED \(\d+\): (.+)$", out, re.M)
-        return set(m.group(1).split(", ")) if m else set()
-
     tmp = tempfile.mkdtemp(prefix="loop-economy-")
+    try:
+        _loop_economy_cases(le, text, tmp, real_skill, real_merge)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _loop_economy_cases(le, text, tmp, real_skill, real_merge) -> None:
 
     def run_with(skill_text: str, merge_dir: str = real_merge):
         path = os.path.join(tmp, "SKILL.md")
