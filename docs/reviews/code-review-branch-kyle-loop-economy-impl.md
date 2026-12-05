@@ -231,7 +231,7 @@ Diff captured at 2026-12-05 14:10; head SHA `6583cb8`.
 - **Simplification card** (size-note-split, streak 3 — findings p4#4 MED [null], p5#4 MED [null], p5#5 MED [4], p6#5 MED [4]; 2 of 4 fold-caused): recommendation — simplify (narrow): the `Split intent:` line records intent only, never Abort state. On resume an open block is an interrupted checkpoint like any other: re-present it (the existing behavior for every ordinary Abort, whose choice was never persisted before acting), keep the existing split line, and never write a second one. Guarantee lost: a resumed session can't skip re-asking; covered by: the human re-choosing, with the split line already recorded. Accounting: p6#5 resolved (resume behavior stated); p4#4, p5#4, p5#5 already incorporated; alternatives — simplify (remove): drop the split-intent line (guarantee lost: the logged split intent; covered by: none — contradicts plan acceptance "an Abort the human says is to split records the phasing-plan note"; resolves p6#5 by deletion); fold once more (one sentence making the split line itself the settled-Abort record, so resume completes the abort path without asking); accept the risk (re-ask after a crash is pre-existing behavior); chosen: simplify (narrow) (label retained, streak 0)
 - **Accepted-risk confirmation** (AR-1, follow-up-reference-path, proposed pass 3): recommendation — confirm, this review only (stale-TBD display on an unverified reference; human judges the card); alternatives — confirm + add to register; reject (reopens; fix in this loop); defer; discuss — free-form; chosen: confirm, this review only (AR-1 confirmed; descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5)
 - **Accepted-risk confirmation** (AR-2, loop-economy-checker, proposed pass 4): recommendation — confirm, this review only (the checker is a documented drift alarm, not a proof); alternatives — confirm + add to register; reject (reopens; fix in this loop); defer; discuss — free-form; chosen: confirm, this review only (AR-2 confirmed; descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5)
-- **Non-convergence stall** (HIGH+MEDIUM 6 → 5 → 5 → 6 over passes 3–6; two consecutive non-decreasing transitions). Cluster section, last three passes by label (committed streak after pass 6): lens-skip-guidance p5 MED×2, p6 MED×2 — streak 2, one below the cluster threshold, 2, — one more HIGH/MEDIUM pass on it triggers the simplification card; size-note-split p4, p5, p6 MED — simplification card presented at pass 6 at streak 3, chosen: (pending); follow-up-metadata p4 HIGH, p5 HIGH — streak 0; lens-skip-parity-check p4, p6 MED — streak 1; size-note-recommendation p6 MED — streak 1; checkpoint-converge-conditions p6 HIGH — streak 1; loop-economy-checker p4 MED — simplification card presented at pass 4 at streak 3, chosen: accept the risk; loop-economy-pointer p4 MED — streak 0. Recommendation — switch to manual (pass 6's findings are folded; the remainder is fold-introduced edge cases, the playbook's stall pattern; run pass 7 as a checkpointed verification pass and decide there between converging and carding any residue as follow-up accepted risks); alternatives — continue anyway (loop resumes with a fresh comparison window; one auto-continued pass left in the budget); abort (review ends; folds stay committed, unreviewed since pass 6); discuss — free-form; chosen: continue anyway (loop resumes with a fresh two-transition comparison window; one auto-continued pass left in the budget)
+- **Non-convergence stall** (HIGH+MEDIUM 6 → 5 → 5 → 6 over passes 3–6; two consecutive non-decreasing transitions). Cluster section, last three passes by label (committed streak after pass 6): lens-skip-guidance p5 MED×2, p6 MED×2 — streak 2, one below the cluster threshold, 2, — one more HIGH/MEDIUM pass on it triggers the simplification card; size-note-split p4, p5, p6 MED — simplification card presented at pass 6 at streak 3, outcome: simplify (narrow), decided at this checkpoint; follow-up-metadata p4 HIGH, p5 HIGH — streak 0; lens-skip-parity-check p4, p6 MED — streak 1; size-note-recommendation p6 MED — streak 1; checkpoint-converge-conditions p6 HIGH — streak 1; loop-economy-checker p4 MED — simplification card presented at pass 4 at streak 3, chosen: accept the risk; loop-economy-pointer p4 MED — streak 0. Recommendation — switch to manual (pass 6's findings are folded; the remainder is fold-introduced edge cases, the playbook's stall pattern; run pass 7 as a checkpointed verification pass and decide there between converging and carding any residue as follow-up accepted risks); alternatives — continue anyway (loop resumes with a fresh comparison window; one auto-continued pass left in the budget); abort (review ends; folds stay committed, unreviewed since pass 6); discuss — free-form; chosen: continue anyway (loop resumes with a fresh two-transition comparison window; one auto-continued pass left in the budget)
 
 ### Lens run summary
 
@@ -240,3 +240,40 @@ Diff captured at 2026-12-05 14:10; head SHA `6583cb8`.
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 14:16; head SHA `b00dd89`.
+
+## Pass 7 — 2026-12-05 14:25 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 247 lines) · **Diff size:** 2384 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **The ordered Converge rule omits deferred human questions** — HIGH · lens: senior-dev: both ordered rules can recommend Converge on a full-coverage APPROVE while a deferred `needs_human` question is still open, though both card contracts make a deferred question Converge-blocking.
+   → Editor: incorporated — both ordered rules' Converge branch now requires no `needs_human` question open (deferred or unanswered), matching the card contracts; parity rule checkpoint-open-questions-block. A gap carried from before this change [introduced_by_pass: null] [component: checkpoint-converge-conditions]
+2. **Resume can reopen a checkpoint after a settled stall-card Abort** — HIGH · lens: qa, senior-dev: the pass-6 split-line rule re-presents any open checkpoint, including after the stall card recorded `chosen: abort` with the split line; step 12 treats that card as settled and maps it to the abort path.
+   → Editor: incorporated — the re-present rule now applies only to an interrupted **ordinary** Abort; after the stall card's recorded `chosen: abort` (settled per step 12) resume completes the abort path, still with one split line; scenario 08 Case B asserts seal + state file, no re-ask, no new pass; checker pattern added. Introduced by pass 6's narrow [introduced_by_pass: 6] [component: size-note-split]
+3. **Unknown coverage can still trigger a conflicting lens-skip suggestion** — MEDIUM · lens: qa: skip suggestions are suppressed after a known narrowed pass, but coverage-first also fires when coverage can't be established; the hand-back could recommend normal selection and also ask to omit a lens.
+   → Editor: incorporated (by simplification) — card lens-skip-guidance, narrow: one condition in both skills — suggest a skip only at a hand-back where the coverage branch (rule 1) did not fire, so never after a narrowed pass, never with unknown coverage, never by pausing a loop pass; replaces the precedence and loop-mode sentences; parity rule economy-skip-suggestion-condition replaces two rules [introduced_by_pass: 5] [component: lens-skip-guidance]
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (lens-skip-guidance, streak 3 — findings p5#2 MED [3], p5#3 MED [3], p6#2 MED [null], p6#3 MED [3], p7#3 MED [5]; 4 of 5 fold-caused): recommendation — simplify (narrow): replace the separate precedence and loop-mode sentences with one condition: suggest a skip only at a checkpoint that hands back to the human **and** where the ordered rule's coverage branch did not fire (full coverage established); guarantee lost: none beyond fewer skip suggestions; covered by: n/a. Accounting: p7#3 resolved (unknown coverage fires rule 1, so no suggestion); p5#2, p6#2 subsumed by the single condition; p5#3, p6#3 already incorporated and unaffected; alternatives — simplify (remove): drop lens-skip guidance from 2.7.0 (guarantee lost: the guidance; covered by: existing `--lenses`, status quo; needs a plan change to G2; resolves all by deletion); fold once more (add "or when coverage can't be established" to the precedence sentence); accept-the-risk omitted (PF-shipbar: dropping a lens is a named trust boundary); chosen: simplify (narrow) (label retained, streak 0)
+
+### Checkpoint
+
+Loop budget reached (6 auto-continued passes since activation at pass 1): "hit cap without converging." Pass 7 applied material folds no pass has reviewed, so the recommendation is Continue. Cluster section: lens-skip-guidance — simplification card presented at pass 7 at streak 3, chosen: narrow; size-note-split p6, p7 — card at pass 6 (narrow), streak 1 since; checkpoint-converge-conditions p6 HIGH, p7 HIGH — streak 2, one below the cluster threshold, 2, — one more HIGH/MEDIUM pass on it triggers the simplification card; all other labels at 0. Lens-skip check: security approved at passes 6 and 7 (principle 1 met), but every change since touches checkpoint and decision-card text, which PF-shipbar names as the trust boundary (principle 3), so no skip was suggested. Chosen: Continue (manual; loop mode ended).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: APPROVE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 14:24; head SHA `591753c`.

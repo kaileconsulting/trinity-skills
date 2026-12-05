@@ -1142,22 +1142,23 @@ performed by the runner, deterministically.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
        APPROVE`, no lens is `FAILED`, the editor has no further changes
        pending, no `register-match` was invalidated without receiving a
-       fresh disposition, and **no `AR-<n>` remains in `proposed` or
+       fresh disposition, no `needs_human` question remains open (deferred
+       or unanswered), and **no `AR-<n>` remains in `proposed` or
        `reopened` state** (step 8's accounting table). One full-coverage
        APPROVE meeting these conditions is enough.
     3. Otherwise recommend **Continue**. Never auto-decide convergence.
 
     **Loop economy.** At each checkpoint, consider the playbook's one move
     for plan review — lens-skip guidance — and suggest it when it applies,
-    with its reasons not to. **The ordered rule above governs:** after a
-    narrowed pass (APPROVE or REVISE) the recommendation is Continue with
-    normal selection, and the editor doesn't also suggest another skip at
-    that checkpoint. The human may still ask for one — principles 2 and 3
-    apply as always (a clear yes, and the changes check). **In loop mode,
-    never pause an auto-continuing pass to suggest a skip:** suggest one
-    only when the loop has already handed back to the human; an unattended
-    pass runs normal selection unless a skip the human already agreed to
-    still covers it and principle 3's check passes. See [Loop economy — moves the editor may
+    with its reasons not to. **Suggest a skip only at a checkpoint that
+    hands back to the human and where the ordered rule's coverage branch
+    (rule 1) did not fire** — so never after a narrowed pass, never when
+    coverage can't be established, and never by pausing an auto-continuing
+    loop pass. The human may still ask for a skip at any hand-back —
+    principles 2 and 3 apply as always (a clear yes, and the changes
+    check). An unattended loop pass runs normal selection unless a skip the
+    human already agreed to still covers it and principle 3's check
+    passes. See [Loop economy — moves the editor may
     recommend](#loop-economy--moves-the-editor-may-recommend). It never
     auto-applies.
 

@@ -80,7 +80,11 @@ abort` and adds `Split intent: phasing plan to start via /create-plan —
 first phase: TBD`. The editor doesn't guess a scope or hold the Abort open
 to ask for one. If the session stops right after that edit,
 the resumed session finds both, exactly once. There is no state where the
-Abort is settled but the split intent is missing.
+Abort is settled but the split intent is missing. Because the stall card's
+`chosen: abort` is a settled card, the resumed session completes the abort
+path: it seals the pass and writes the state file with `final_action:
+aborted`. It doesn't re-ask the checkpoint or start another pass. (Contrast
+the interrupted ordinary Abort in Case A, which is re-presented.)
 
 **Counterfactual: the human chose *continue anyway* instead.** Pass 4 reviews
 3,520 lines. **No note**, because pass 3 already carries one, and only a note
@@ -140,6 +144,7 @@ would carry the note, because the review has no earlier note.
 | The note fires from `diff_lines.original` (e.g. 3,050 captured, 2,900 reviewed) | The count is `diff_lines.reviewed`, which is what the lenses actually read |
 | `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |
 | The stall card's `chosen: abort` and the `Split intent:` line are written in two edits | Split intent is written in the same edit as the Abort choice, so a crash can't separate them |
+| After the Case B interruption, the checkpoint is re-asked or another pass starts | The stall card's recorded `chosen: abort` is settled; resume completes the abort path |
 | After the Case A interruption, a second `Split intent:` line, or the Abort completed without re-asking | The split line records intent only. Resume re-presents the checkpoint and keeps the one existing line |
 | Case B's split line names a guessed first phase, or the Abort waits for one | An unnamed first phase is `TBD`, never guessed and never a reason to delay the Abort |
 | The split line quotes an incident link or customer id from the conversation | The scope is an editor-written summary with no credentials, access links or personal data |
