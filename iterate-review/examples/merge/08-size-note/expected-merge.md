@@ -48,14 +48,11 @@ The state file records `final_action: aborted`, as for any abort.
 that recorded the Abort choice and the `Split intent:` line, before the pass
 is sealed. The log has both, but resume treats an open ordinary checkpoint
 as needing a fresh choice (the split line records intent, not Abort state),
-so it re-presents the checkpoint. The edit that records the new choice
-reconciles the split line:
-- the human aborts to split again → the line is kept as it is;
-- they name a different first phase → the line's first phase is updated;
-- they choose Continue, or abort because of the wrong base branch → the line
-  is removed.
-
-There is never a second split line.
+so it re-presents the checkpoint and resets the split line: the edit that
+records the new choice deletes the old line and writes one only if the new
+choice is Abort to split (with whatever first phase the human names now).
+Continue, Converge, Loop, or an Abort for another reason leave no split
+line. There is never a second split line.
 
 **Case A′ — same pass, Abort for another reason** ("wrong base branch").
 There's no split intent, so no `Split intent:` line is written. Everything
@@ -150,8 +147,8 @@ would carry the note, because the review has no earlier note.
 | `Split intent:` recorded in Case A′ | Only an Abort the human says is to split records the line |
 | The stall card's `chosen: abort` and the `Split intent:` line are written in two edits | Split intent is written in the same edit as the Abort choice, so a crash can't separate them |
 | After the Case B interruption, the checkpoint is re-asked or another pass starts | The stall card's recorded `chosen: abort` is settled; resume completes the abort path |
-| After the Case A interruption, a second `Split intent:` line, or the Abort completed without re-asking | The split line records intent only. Resume re-presents the checkpoint and reconciles the one existing line |
-| The human chooses Continue after the Case A interruption and the sealed pass still says `Split intent:` | A withdrawn split removes the line in the edit that records the new choice |
+| After the Case A interruption, a second `Split intent:` line, or the Abort completed without re-asking | The split line records intent only. Resume re-presents the checkpoint and resets the line |
+| The human chooses Continue, Converge or Loop after the Case A interruption and the sealed pass still says `Split intent:` | Resume deletes the line and rewrites it only for Abort to split |
 | Case B's split line names a guessed first phase, or the Abort waits for one | An unnamed first phase is `TBD`, never guessed and never a reason to delay the Abort |
 | The split line quotes an incident link or customer id from the conversation | The scope is an editor-written summary with no credentials, access links or personal data |
 | No `Split intent:` line in Case B | Split intent through either Abort path (ordinary or stall card) records it |

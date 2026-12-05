@@ -1140,8 +1140,11 @@ performed by the runner, deterministically.
        selected lenses that didn't run**, or says full coverage couldn't be
        established.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
-       APPROVE` **covers the current content** — no material change was
-       applied after the lenses ran — no lens is `FAILED`, and **nothing
+       APPROVE` **covers the current content** — the plan at the
+       checkpoint is what the runner captured for the lenses (no fold or
+       human edit since that capture; if you can't establish that, it
+       doesn't) — the editor has no further changes pending, no lens is
+       `FAILED`, and **nothing
        this skill defines as Converge-blocking is open**: for example an
        `AR-<n>` in `proposed` or `reopened` (step 8's accounting table), a
        `register-match` invalidated without a fresh disposition, a deferred

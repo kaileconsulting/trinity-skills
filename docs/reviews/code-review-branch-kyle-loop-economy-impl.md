@@ -315,3 +315,41 @@ Recommendation: Continue (REVISE; pass 8's folds unreviewed). No size note (1230
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 15:19; head SHA `13639d5`.
+
+## Pass 9 — 2026-12-05 15:57 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 322 lines) · **Diff size:** 2480 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Converge can be recommended on an approval of stale content** — HIGH · lens: senior-dev, qa: "no material change after the lenses ran" misses an operator edit made after the runner captured its input while the lenses were still running; every lens can approve the old snapshot with no fold following.
+   → Editor: incorporated — "covers the current content" now means what is under review at the checkpoint is what the runner captured (no fold, correction or human edit since that capture; if that can't be established, it doesn't), in both skills; parity pattern updated. Introduced by pass 8's narrow [introduced_by_pass: 8] [component: checkpoint-converge-conditions]
+2. **Converge can be recommended while the editor still has changes queued** — HIGH · lens: qa: the pass-8 rewrite dropped "the editor has no further changes pending"; a full-coverage APPROVE with a correction the editor still intends to make passes every listed condition.
+   → Editor: incorporated — both skills' rule 2 again requires "the editor has no further changes pending" beside the current-content check; parity pattern requires it. Introduced by pass 8's narrow [introduced_by_pass: 8] [component: checkpoint-converge-conditions]
+3. **A resumed Converge or Loop choice can leave stale split intent** — MEDIUM · lens: senior-dev, qa: the reconciliation removes the split line for Continue or another-reason Abort, but the checkpoint also offers Converge and Loop; either could seal the pass with a contradictory split instruction.
+   → Editor: incorporated (by simplification) — card size-note-split, narrow: one reset rule — on resume of an ordinary checkpoint, delete any split line, rewrite only if the new choice is Abort to split; scenario 08 covers Continue/Converge/Loop/other Abort; checker patterns updated [introduced_by_pass: 8] [component: size-note-split]
+
+### Code corrections applied
+
+- iterate-review/SKILL.md:895 — the stall-card size-note wording says to name missing lenses even when coverage-first fired because coverage couldn't be established → the note now carries step 14's disclosure: names the missing lenses when known, else says full coverage couldn't be established
+- iterate-review/examples/merge/07-follow-up-accepted-risk/expected-merge.md:161 — the malformed-reference example implies a code span could hold a multiline value → split into two counterfactuals: screening replaces the multiline reference with an id or TBD; a separate single-line marker-like title stays literal and leaves the card pending
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (size-note-split, streak 3 — findings p7#2 HIGH [6], p8#3 MED [6], p9#3 MED [8]; 3 of 3 fold-caused): recommendation — simplify (narrow): replace the case-by-case reconciliation with one reset rule — on resume of an ordinary checkpoint, delete any split line in the open block, then write it again only if the new choice is Abort to split (in the edit that records that choice); the stall card's settled abort is unchanged. Guarantee lost: none; covered by: n/a. Accounting: p9#3 resolved (every non-split choice leaves no line); p7#2, p8#3 already incorporated and subsumed; alternatives — simplify (remove): drop the split-intent line (contradicts plan acceptance; resolves by deletion); fold once more (add Converge and Loop to the removal list); accept the risk (a stale split line after a crash-and-change is a log-text inconsistency the human can see); chosen: simplify (narrow) (label retained, streak 0)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; pass 9's folds unreviewed). H+M flat at 3 over passes 7–9 (manual mode, so no stall guardrail). Lens-skip: security approved at passes 6–9, but changes since touch checkpoint text (PF-shipbar trust boundary), so no skip suggested. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: APPROVE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 15:56; head SHA `0d109c4`.
