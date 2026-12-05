@@ -99,7 +99,7 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 - No runner file changes in this release.
 
 **Iterate-review:** YES (rationale: the follow-up form of accepted-risk and the size advisory change iterate-review's dispositions and checkpoint, next to the convergence trust boundary)
-**Status:** implemented on `kyle/loop-economy-impl`; iterate-review pending
+**Status:** implemented on `kyle/loop-economy-impl`; iterate-review paused after pass 10 (2026-12-05, REVISE; log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`)
 
 ### Phase 1 — Closeout: CHANGELOG (incl. 2.6.2 correction), README, doc sweep (~1h)
 **Deliverables:**
