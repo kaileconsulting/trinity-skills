@@ -641,6 +641,14 @@ def test_loop_economy() -> None:
     record("loop-economy: size-note rule relocated out of step 14 detected",
            rc == 1 and "size-checkpoint-step" in failed_ids(out))
 
+    # Pass-3 finding 7: keep the guardrail heading, reverse its action.
+    reversed_action = text.replace(
+        "this checkpoint carries the size note (above) → stop and hand back",
+        "this checkpoint carries the size note (above) → continue automatically and hand back later", 1)
+    rc, out = run_with(reversed_action)
+    record("loop-economy: size-note guardrail that auto-continues detected",
+           rc == 1 and "size-checkpoint-step" in failed_ids(out))
+
     rc, out = run_with(text + "\nseven named human-judgment moments\n")
     record("loop-economy: a seventh card is rejected",
            rc == 1 and "no-seventh-card" in failed_ids(out))

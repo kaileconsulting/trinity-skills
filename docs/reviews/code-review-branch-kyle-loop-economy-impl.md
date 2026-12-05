@@ -81,3 +81,46 @@ Diff captured at 2026-12-04 16:27; head SHA `1a69ff8`.
 ### Diff snapshot reference
 
 Diff captured at 2026-12-04 17:10; head SHA `dbd2d8c`.
+
+## Pass 3 — 2026-12-04 17:16 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 88 lines) · **Diff size:** 1993 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **An equal-sized forced pass can omit a normally selected lens** — HIGH · lens: senior-dev: the narrowed-pass test counts lenses; forcing senior-dev+qa where normal selection picks senior-dev+security runs as many lenses and omits security, so Converge can be recommended.
+   → Editor: incorporated (by simplification) — card lens-skip-guidance, narrow: step 14/10's coverage-first rule keys on "any lens left out, whatever the reason, or can't establish" — lens identity, not count [introduced_by_pass: 2] [component: lens-skip-guidance]
+2. **The checkpoint still gives conflicting instructions after a narrowed APPROVE** — HIGH · lens: qa: both checkpoints keep Converge as the primary rule and add the narrowed-pass exception as a later bullet; iterate-plan still says one APPROVE "is enough"; the summary template has no wording for Continue with normal selection.
+   → Editor: incorporated (by simplification) — card lens-skip-guidance, narrow: both checkpoints now have one ordered rule (coverage first, then Converge conditions, then Continue); iterate-plan's "enough" now says "one full-coverage APPROVE"; the summary template lists `Continue with normal selection` [introduced_by_pass: 1] [component: lens-skip-guidance]
+3. **A proposed risk can receive a follow-up reference before its card exists** — MEDIUM · lens: senior-dev, qa: a reference supplied on an auto-continued pass (or a mid-fold pause) has neither a card entry nor the confirmed-only record line to go to.
+   → Editor: accepted-risk (AR-1) — via the simplification card's *accept the risk*. Worst case is a card showing a stale `TBD` (or an older reference) after a restart; the reference is unverified display text the human already judges on the card, and the filed tracker item remains the source of truth. PF-shipbar logs playbook wording and card copy as shippable with accepted risks, and no path here defers a finding or ends a loop without a human decision. Descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5. State: proposed [introduced_by_pass: 2] [component: follow-up-reference-path]
+4. **The size-note fallback drops the normal-selection recommendation** — MEDIUM · lens: senior-dev, qa: the size note's fallback is a bare Continue, losing "Continue with normal selection" when the oversized pass was also narrowed; scenario 08 has no combined case.
+   → Editor: incorporated — the fallback is now "the ordinary recommendation, in full" (e.g. `…otherwise Continue with normal selection` after a narrowed pass), never shorter; scenario 08 adds Case B′ (oversized and narrowed); checker pattern updated [introduced_by_pass: 1] [component: size-note-recommendation]
+5. **Follow-up text can change how the confirmation card renders** — MEDIUM · lens: security: quoting protects the log format but leaves Markdown active; a supplied title or repro can render a deceptive link in the card the human decides on.
+   → Editor: incorporated (by simplification) — card follow-up-metadata, narrow: values are plain ASCII with no backtick or line break, always shown in code spans in the log and on the card, so Markdown stays literal; scenario 07 adds a Markdown-title counterfactual [introduced_by_pass: 2] [component: follow-up-metadata]
+6. **Lens-skip guidance omits new evidence from the prior-pass log** — MEDIUM · lens: security: the comparison lists diff, intent and posture, but the runner also sends the prior-pass log; a sibling lens's new authorization evidence reaches the next reviewer through it.
+   → Editor: incorporated (by simplification) — card lens-skip-guidance, narrow: principle 3 now compares "anything it would receive — not just the diff, but everything the runner sends it", which includes prior-pass findings, with no enumerated list to fall out of date [introduced_by_pass: 2] [component: lens-skip-guidance]
+7. **The size-note checker passes when the guardrail auto-continues** — MEDIUM · lens: qa: the checker matches the guardrail label and "checks this first" but not the stop-and-hand-back action; reversing the action still passes 31/31.
+   → Editor: incorporated — the step-14 check now requires the guardrail sentence through "→ stop and hand back"; a new self-test keeps the heading, reverses the action, and asserts failure [introduced_by_pass: 2] [component: loop-economy-checker]
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (lens-skip-guidance, streak 3 — findings p1#1 HIGH [null], p1#7 MED [null], p2#1 HIGH [1], p2#2 HIGH [1], p2#4 MED [1], p3#1 HIGH [2], p3#2 HIGH [1], p3#6 MED [2]; 6 of 8 fold-caused): recommendation — simplify (narrow): one ordered checkpoint rule keyed to coverage ("recommend Converge only if the pass under decision ran every lens normal selection picks for its input; if any is missing or you can't tell, recommend Continue with normal selection; else the existing conditions") and principle 3 reduced to "anything the lens would receive changed (diff, intent, posture, prior-pass findings) or you can't tell → normal selection"; alternatives — simplify (remove): drop lens-skip guidance from 2.7.0 (needs a plan change to G2); fold once more; accept-the-risk omitted (PF-shipbar: dropping a lens is a named trust boundary); chosen: simplify (narrow) (one ordered checkpoint rule keyed to coverage in both skills; principle 3 compares "anything it would receive" with the plan's own "touches that lens's area, or you can't tell" test — the editor's card text said "anything changed", which would make every skip impossible since folds change the diff each pass; flagged to the human at the checkpoint. Label retained, streak 0)
+- **Simplification card** (follow-up-metadata, streak 3 — findings p1#2 HIGH [null], p2#3 HIGH [null], p2#6 MED [null], p3#5 MED [2]; 1 of 4 fold-caused): recommendation — simplify (narrow): replace quoting/escaping with the runner's existing audit-text precedent: follow-up values are plain text (printable ASCII, no backtick, no newline), shown in code spans in the log and on the card; references are a tracker id, a link without a query string, or a repo path; alternatives — simplify (remove): keep only the reference and scope in the log, with title/repro in the tracker or conversation (needs a plan change: acceptance says the disposition carries them); fold once more; accept-the-risk omitted (PF-shipbar: a forged confirmation defers a finding without a human decision point); chosen: simplify (narrow) (plain-text values in code spans, restricted reference forms; quoting/escaping rules removed. Label retained, streak 0)
+- **Simplification card** (follow-up-reference-path, streak 3 — findings p1#4 MED [null], p2#5 MED [1], p3#3 MED [2]; 2 of 3 fold-caused): recommendation — simplify (narrow): one rule: any reference supplied after the disposition, at any time and in any state, is a state-neutral record line `- follow-up reference (AR-<n>): <ref>` in the current open pass's Decision cards section; cards show the latest; no card sub-lines, no confirmed-only variant; alternatives — simplify (remove): no later-reference recording; the log keeps the disposition's value and later references live in the tracker/conversation (contradicts plan pass 15); fold once more; accept the risk (stale TBD display only; not a trust boundary); chosen: accept the risk (finding 3 → AR-1, proposed; confirmation batched at the checkpoint. Label retained, streak 0)
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-04 17:15; head SHA `c614bf2`.

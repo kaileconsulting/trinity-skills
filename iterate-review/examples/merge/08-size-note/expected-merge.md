@@ -74,6 +74,15 @@ same as in Case A.
 3,520 lines. **No note**, because pass 3 already carries one, and only a note
 on an earlier pass suppresses a new one. Loop mode auto-continues normally.
 
+## Case B′ — the oversized pass was also narrowed
+
+Pass 4 of another review ran without `security` under the lens-skip guidance
+(senior-dev and qa only), reviewed 3,180 lines, and every lens that ran
+approved. The note is due, and the ordinary recommendation after a narrowed
+pass is Continue with normal selection. The fallback carries it in full:
+
+> Pass 4: APPROVE across senior-dev, qa (narrowed: security left out), 0 findings, 0 corrections. Recommendation: Abort to split (size note); otherwise Continue with normal selection. Choose: (C)ontinue / (V)Converge / (A)bort.
+
 ## Case C — interrupted before the checkpoint was shown
 
 Pass 1 reviewed 4,100 lines. The editor wrote `Size advisory: 4100 reviewed
@@ -103,6 +112,7 @@ would carry the note, because the review has no earlier note.
 | A "split / continue" decision card with its own options | The note is a checkpoint note. Split is the existing Abort, and proceed is Continue |
 | The AR-1 card or the stall card shown before the note | The note is the first line of the hand-back, before any card or question |
 | On resume (Case C variant), the pending AR-1 card is re-presented before the note | The resume path renders an existing note before re-presenting any pending checkpoint card |
+| Case B′'s fallback reads `otherwise Continue` or `otherwise Converge` | The fallback is the ordinary recommendation in full, which after a narrowed pass is Continue with normal selection |
 | The summary line says `Recommendation: Continue` under a split recommendation | The size note is the checkpoint's one recommendation: `Abort to split (size note); otherwise Continue` |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
