@@ -526,3 +526,38 @@ Recommendation: Continue (REVISE; fold unreviewed). H+M 4 → 1. No size note, n
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 21:08; head SHA `1cab33d`.
+
+## Pass 15 — 2026-12-06 12:30 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 533 lines) · **Diff size:** 2760 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Working-scope recapture can omit an applied fold** — HIGH · lens: senior-dev, security, qa: step 16 says working scope sees folds on apply, but step 3's plain `git diff` omits untracked files and staged-only changes, so a fold that adds a new file (a test, a policy module) never reaches the lenses and the freshness check still passes.
+   → Editor: incorporated (by simplification) — card diff-capture, narrow: step 16 replaces the per-scope visibility rules with one check — the recaptured diff must contain every file the folds touched (an untracked or staged-only file fails it) [introduced_by_pass: 14] [component: diff-capture]
+2. **Loop mode has no hand-back for folds awaiting a commit or push** — HIGH · lens: senior-dev: a branch/PR fold needing an operator commit reaches auto-Continue with no guardrail firing; continuing reviews the pre-fold diff, waiting skips the required disclosure.
+   → Editor: incorporated (by simplification) — card diff-capture, narrow: a failed capture check hands back at the checkpoint, loop mode included; step 14 lists it as an iterate-review-only guardrail; the parity statement names it [introduced_by_pass: 14] [component: diff-capture]
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (diff-capture, streak 3 — findings p13#1 HIGH [null], p14#1 HIGH [13], p15#1 HIGH [14], p15#2 HIGH [14]; 3 of 4 fold-caused): recommendation — simplify (narrow): replace the per-scope visibility rules with one scope-agnostic check — before every pass, recapture, and confirm the capture contains every file the folds touched; if any is missing (an untracked or staged file, an uncommitted or unpushed fold), hand back at the checkpoint, loop mode included, naming the missing files and what would make them visible, and don't recommend Converge. Guarantee lost: none; covered by: n/a. Accounting: p15#1 resolved (a missing new or staged file fails the check); p15#2 resolved (the check hands back in loop mode); p13#1, p14#1 subsumed. Alternatives — simplify (remove): drop the recapture/visibility sentences and revert to the original single capture at setup (guarantee lost: folds reaching later passes; covered by: the editor's practice only; p15#1 and p15#2 not resolved → proposed as AR-3, pre-existing behavior); fold once more (add untracked/staged handling to working scope and a loop guardrail); accept the risk (plain `git diff` is the pre-existing working-scope capture); chosen: simplify (narrow) (label retained, streak 0)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; folds unreviewed). H+M 1 → 2. No size note, no open accepted risks. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-06 12:29; head SHA `bff0fbb`.
