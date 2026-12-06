@@ -621,3 +621,41 @@ Recommendation: Continue (REVISE; folds unreviewed). H+M 1 → 2. diff-capture a
 ### Diff snapshot reference
 
 Diff captured at 2026-12-06 14:04; head SHA `25532db`.
+
+## Pass 18 — 2026-12-06 16:10 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 628 lines) · **Diff size:** 2862 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **The capture can omit a fold the visibility check passes** — HIGH · lens: senior-dev, security, qa: a stashed fold leaves the file clean with the branch/PR tip unchanged; a fold committed during a working-scope review leaves no staged change but disappears from `git diff`; an assume-unchanged index flag hides worktree edits — each passes step 16's state check while the next capture omits the fold.
+   → Editor: accepted-risk (AR-3) — via the simplification card's *remove*: the fold-visibility check is gone, so a fold the scope can't see (uncommitted or unpushed for branch/PR, stashed, staged or committed during a working review, index-flagged) can reach a pass unseen. That is the original skill's scope semantics, outside this change; the editor commits before branch passes in practice, and a human decision point remains at Converge (PF-shipbar's trust boundary is a loop ending without one). Descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5. State: proposed [introduced_by_pass: 17] [component: diff-capture]
+2. **An empty recapture can end an active loop without a checkpoint** — HIGH · lens: qa: a fold that removes the last changed hunk yields an empty recapture; step 3's empty-diff exit and the runner's empty-input rejection leave the completed pass with no final choice or state file.
+   → Editor: incorporated — step 16 keeps one sentence: an empty recapture doesn't start a pass; it hands back at the checkpoint on the last completed pass, where Converge or Abort proceed as usual; checker rule empty-recapture-hands-back [introduced_by_pass: 13] [component: diff-capture]
+3. **A checkpoint can recommend Continue while the capture guardrail blocks it** — MEDIUM · lens: senior-dev: with a fold awaiting a commit, rule 3 recommends Continue (and a stall card's *continue anyway* promises to resume) while step 16 forbids starting a pass.
+   → Editor: incorporated (by simplification) — card diff-capture, remove: with the visibility check and its guardrail deleted there is no block for the Continue recommendation or a stall card's *continue anyway* to contradict; a forbidden-phrase check keeps it out [introduced_by_pass: 15] [component: diff-capture]
+
+### Code corrections applied
+
+- iterate-review/SKILL.md:882–883 — the `TBD` sentinel is written bare while references are "always shown in code spans" → `TBD` is now stated to be written bare, not in a code span: a keyword, not a value; checker rule tbd-written-bare
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (diff-capture, streak 3 — findings p16#1 HIGH [15], p17#1 HIGH [16], p17#2 HIGH [15], p18#1 HIGH [17], p18#2 HIGH [13], p18#3 MED [15]; 6 of 6 fold-caused): recommendation — simplify (remove): delete step 16's fold-visibility check, its checkpoint run and its loop guardrail; keep only the one-line "recapture the scoped diff before every pass" (which the original skill lacked) plus one sentence handing back on an empty recapture. Guarantee lost: automatic detection of a fold the scope can't see (uncommitted, stashed, staged, flagged); covered by: none in the skill — this is the original skill's scope semantics, outside loop economy; the editor commits before branch passes in practice and the human chooses Converge. Accounting: p18#3 resolved (no block to contradict); p18#2 resolved by the kept empty-recapture sentence; p18#1 not resolved → its ordinary path: proposed as AR-3 (pre-existing scope semantics; a human decision point remains at Converge, so PF-shipbar's trust boundary doesn't exclude it). Alternatives — simplify (narrow): replace the state checks with a content check (read the recaptured diff for each fold's expected change, or confirm the file is at base when a fold restored it); guarantee lost: none, but it's a judgment-heavy check that may draw its own edge cases; resolves p18#1 and p18#3, p18#2 needs its own sentence; fold once more (add stash, committed-in-working and index-flag cases); accept the risk (the whole component as AR-3, keeping today's text); chosen: simplify (remove) (label retired: `retired: diff-capture-visibility-check (removed at card 11)`; the kept recapture and empty-recapture sentences stay under diff-capture, streak 0)
+- **Accepted-risk confirmation** (AR-3, diff-capture, proposed pass 18): recommendation — confirm, this review only (pre-existing scope semantics; human decides Converge); alternatives — confirm + add to register; reject (reopens; fix in this loop); defer; discuss — free-form; chosen: confirm, this review only (AR-3 confirmed; descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; folds unreviewed). H+M 2 → 3. AR-3 confirmed. No size note. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-06 16:09; head SHA `68897fe`.
