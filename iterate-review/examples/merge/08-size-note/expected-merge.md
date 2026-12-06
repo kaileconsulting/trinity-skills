@@ -28,7 +28,7 @@ Size advisory: 6703 reviewed lines (6912 captured) > 3,000
 **Expected checkpoint hand-back.** The first line is the note. One `AR-1` is
 proposed, so its confirmation card follows the note and doesn't precede it:
 
-> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** on the decision that follows and start a phasing plan with `/create-plan`; otherwise proceed with the choices below.
+> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** at the checkpoint (after any confirmation cards; on a stall card, its *abort*) and start a phasing plan with `/create-plan`; otherwise proceed with the choices below.
 >
 > *(then the AR-1 confirmation card)*
 >
@@ -80,7 +80,7 @@ loop mode. Folds grew the diff:
 At pass 3 two things are due at once. The size note comes first, then the
 non-convergence stall card:
 
-> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose **Abort** on the decision that follows and start a phasing plan with `/create-plan`; otherwise proceed with the choices below.
+> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose **Abort** at the checkpoint (after any confirmation cards; on a stall card, its *abort*) and start a phasing plan with `/create-plan`; otherwise proceed with the choices below.
 >
 > *(then the non-convergence stall card with its cluster section: recommendation **abort** (to split); alternatives continue anyway, switch to manual; or type to discuss)*
 
@@ -126,6 +126,15 @@ A pass reviews exactly 3,000 lines (3,140 captured). The threshold is
 **strictly more than** 3,000 reviewed lines, so there's no note, no `Size
 advisory:` line, and no loop halt. The captured count doesn't matter.
 
+## Case B″ — oversized, narrowed and stalled at once
+
+Pass 5 ran without `security` (an agreed skip), reviewed 3,400 lines, and the
+stall guardrail fired. The hand-back is: the size note first; then the
+coverage disclosure — "security, normally selected for this diff, didn't run;
+I recommend continuing with normal selection"; then the stall card. The
+disclosure comes before the card, so *continue anyway* can't advance the
+loop before the human has seen it.
+
 ## Case C — interrupted before the checkpoint was shown
 
 Pass 1 reviewed 4,100 lines. The editor wrote `Size advisory: 4100 reviewed
@@ -161,6 +170,7 @@ would carry the note, because the review has no earlier note.
 | Case B's note names *continue anyway* (unavailable if the pass cap also fired), or the stall card recommends *continue anyway* under the split note | The note never names options; the stall card shows its own legal ones and recommends abort to split |
 | After a crash following *continue anyway*, resume shows the split prompt again | A resolved stall card is settled; resume applies its answer |
 | After *discuss*, the re-presented stall card still recommends abort | Step 12's re-presentation recommends the agreed direction |
+| In Case B″ the stall card appears before the coverage disclosure | The disclosure comes right after the size note, before any card |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
 | A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |
 | The first-line note says "or Continue to proceed" and the summary later says "otherwise Converge" | The note carries only the split recommendation; the fallback is stated once, after the cards |

@@ -462,3 +462,38 @@ Recommendation: Continue (REVISE; folds unreviewed). H+M 3 → 2. No size note, 
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 19:30; head SHA `b108508`.
+
+## Pass 13 — 2026-12-05 20:42 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 469 lines) · **Diff size:** 2665 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Continue can send the original diff back to the reviewers** — HIGH · lens: security, qa: setup step 3 captures the diff once and Continue returns to step 9, so a literal reading re-sends the pre-fold capture — missing the fold, new selection triggers, and a later size advisory.
+   → Editor: incorporated — step 16 now recaptures the scoped diff with step 3's command before every pass and never reuses an earlier capture. The skill's "capture once at setup" wording was a gap carried from before this change (the editor recaptured each pass in practice); the playbook depends on it. Checker rule diff-recaptured-each-pass [introduced_by_pass: null] [component: diff-capture]
+2. **Converge can be recommended after the reviewed scope expands** — HIGH · lens: senior-dev: the freshness catch-all names the original diff and composed inputs, but the exclusions are separate runner arguments; withdrawing one during fan-out leaves those unchanged while the reviewed scope grows.
+   → Editor: incorporated — the catch-all now reads "everything the runner used for this pass" and names the exclusions applied (iterate-plan: "used"); parity pattern updated. Introduced by pass 12's fold [introduced_by_pass: 12] [component: checkpoint-converge-conditions]
+3. **A stall card can hide the recommendation to restore lens coverage** — MEDIUM · lens: senior-dev, security, qa: with the size note no longer carrying the coverage disclosure, an oversized + narrowed + stalled pass can reach the stall card (whose *continue anyway* resumes the loop) without saying which lens didn't run.
+   → Editor: incorporated — the coverage disclosure, with the recommendation to restore normal selection, comes right after any size note and before any card, the stall card included (iterate-plan: before any card); scenario 08 adds Case B″; parity and checker patterns. Introduced by pass 12's narrow [introduced_by_pass: 12] [component: lens-skip-guidance]
+4. **The size note directs the operator to Abort on an accepted-risk card** — MEDIUM · lens: qa (senior-dev, security as corrections): "choose Abort on the decision that follows" — in Case A the next decision is an AR confirmation card, which has no Abort.
+   → Editor: incorporated — the note now says "choose Abort at the checkpoint (after any confirmation cards; on a stall card, its abort)"; scenario 08 and checker updated. Introduced by pass 12's narrow [introduced_by_pass: 12] [component: size-note-recommendation]
+
+### Code corrections applied
+
+(none — both lenses' corrections merged into finding 4)
+
+### New questions Codex raised
+
+(none)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; folds unreviewed). H+M 2 → 4 (manual mode). No size note, no open accepted risks, no card due (highest streak 2: checkpoint-converge-conditions). Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 20:41; head SHA `2030eb2`.

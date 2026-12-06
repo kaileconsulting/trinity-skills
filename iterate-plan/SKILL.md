@@ -1138,10 +1138,12 @@ performed by the runner, deterministically.
        This is how the lens-skip guidance's principle 4 reaches the
        checkpoint.) When this fires, the hand-back **names the normally
        selected lenses that didn't run**, or says full coverage couldn't be
-       established.
+       established, together with the recommendation to restore normal
+       selection — **before any card**, so no decision can advance the loop
+       before it's shown.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
        APPROVE` **covers the current content** — **everything the runner
-       read for this pass** (the plan and every input composed with it:
+       used for this pass** (the plan and every input composed with it:
        register, staged note) is unchanged since capture, ignoring only the
        editor's own pass-log writes for this pass (the pass log lives in
        the plan file, so a clean APPROVE whose only change is this pass's
