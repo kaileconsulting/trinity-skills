@@ -590,3 +590,34 @@ Recommendation: Continue (REVISE; fold unreviewed). H+M 2 → 1. No size note, n
 ### Diff snapshot reference
 
 Diff captured at 2026-12-06 12:31; head SHA `31dd6fb`.
+
+## Pass 17 — 2026-12-06 14:05 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 597 lines) · **Diff size:** 2830 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **The visibility check can miss folds in PR and working scope** — HIGH · lens: senior-dev, security, qa: equal local and PR heads don't prove an uncommitted fold was published; in working scope a file with both staged and unstaged changes isn't "staged-only", yet `git diff` misses its staged fold.
+   → Editor: incorporated — working: no folded file untracked or with any staged change (`git diff --cached` empty for folded files, so mixed staged/unstaged fails); pr: no uncommitted changes to folded files and local head = published PR head; branch unchanged; checker patterns. Introduced by pass 16's fold [introduced_by_pass: 16] [component: diff-capture]
+2. **The checkpoint can recommend Converge before checking fold visibility** — HIGH · lens: senior-dev: rule 2 is evaluated at the checkpoint, but the visibility check runs only on Continue in step 16; a full-coverage APPROVE with an applied but uncommitted correction can reach a Converge recommendation.
+   → Editor: incorporated — the check runs at every checkpoint (before any Converge recommendation or loop auto-Continue) as well as before recapture; rule 2's Converge-blocking examples name it; the guardrail says "this checkpoint's run"; checker patterns [introduced_by_pass: 15] [component: diff-capture]
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; folds unreviewed). H+M 1 → 2. diff-capture at streak 2 (one below the cluster threshold, 2, — one more HIGH/MEDIUM pass on it triggers the simplification card). Step 16's check run on this checkpoint: folds committed before the pass, so it passes. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-06 14:04; head SHA `25532db`.
