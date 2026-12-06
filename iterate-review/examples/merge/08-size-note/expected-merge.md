@@ -36,7 +36,9 @@ proposed, so its confirmation card follows the note and doesn't precede it:
 
 The summary's fallback is written after AR-1's card is answered. Here the
 pass is REVISE, so it's Continue either way. Had the pass been a
-full-coverage APPROVE, confirming AR-1 would make it `…otherwise Converge`,
+full-coverage APPROVE meeting every other Converge condition, confirming AR-1
+*for this review only* would make it `…otherwise Converge` (confirm + add to
+register changes the register after capture, so it stays Continue),
 and deferring it would leave `…otherwise Continue`. The first-line note
 never states a fallback, so it can't contradict the summary.
 
@@ -94,6 +96,17 @@ path: it seals the pass and writes the state file with `final_action:
 aborted`. It doesn't re-ask the checkpoint or start another pass. (Contrast
 the interrupted ordinary Abort in Case A, which is re-presented.)
 
+**Counterfactual: crash after *continue anyway*.** The human picks
+*continue anyway*, the card resolves to that, and the session stops before
+the pass seals. The resumed session finds the size note and the settled
+card. The card's answer is applied: the loop starts pass 4 with no second
+split prompt.
+
+**Counterfactual: *discuss* first.** The human chooses *discuss* and agrees
+to switch to manual. The card is re-presented with *switch to manual* as its
+recommendation (step 12). The size note above it is unchanged; it's a note,
+not the card's recommendation.
+
 **Counterfactual: the human chose *continue anyway* instead.** Pass 4 reviews
 3,520 lines. **No note**, because pass 3 already carries one, and only a note
 on an earlier pass suppresses a new one. Loop mode auto-continues normally.
@@ -146,6 +159,8 @@ would carry the note, because the review has no earlier note.
 | The summary line says `Recommendation: Continue` under a split recommendation | The size note is the checkpoint's one recommendation: `Abort to split (size note); otherwise Continue` |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
 | Case B's note says "Continue", or the stall card recommends *continue anyway* under the split note | With the stall card, the note names that card's choices, and both recommend abort to split |
+| After a crash following *continue anyway*, resume shows the split prompt again | A resolved stall card is settled; resume applies its answer |
+| After *discuss*, the re-presented stall card still recommends abort | Step 12's re-presentation recommends the agreed direction |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |
 | A duplicate `Size advisory:` line after the Case C resume | A note already on the open pass is reused, not rewritten |
 | The first-line note says "or Continue to proceed" and the summary later says "otherwise Converge" | The note carries only the split recommendation; the fallback is stated once, after the cards |

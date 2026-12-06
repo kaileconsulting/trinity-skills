@@ -388,3 +388,42 @@ Recommendation: Continue (REVISE; pass 10's folds unreviewed). H+M flat at 3 ove
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 16:31; head SHA `f9ca6b0`.
+
+## Pass 11 — 2026-12-05 19:00 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 395 lines) · **Diff size:** 2574 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+Resumed after the pass-10 pause; the reviewer now runs on a different Codex account (Team).
+
+### Findings
+
+1. **Code review can recommend Converge against stale PR intent** — HIGH · lens: senior-dev, security, qa: the freshness rule compares reviewed content, posture and register, but the PR title/body (or branch commit messages) are a separate intent input; an intent edit during fan-out leaves all three unchanged.
+   → Editor: incorporated (by simplification) — card checkpoint-converge-conditions, narrow: rule 2 in both skills now says everything the runner sent the lenses (the reviewed content and every input composed with it) is unchanged since capture, ignoring only the editor's own pass-log writes; no input list; parity pattern updated [introduced_by_pass: 9] [component: checkpoint-converge-conditions]
+2. **Resume can halt again after the operator already chose to proceed** — MEDIUM · lens: qa: after a settled stall-card *continue anyway* on an oversized pass, a crash before sealing leaves the open pass's size note, which halts loop mode again; the resume exception covers only a settled Abort.
+   → Editor: incorporated — a size note on the open pass halts loop mode unless that checkpoint was already answered: a resolved stall card's `chosen:` is settled, so resume applies it (continue anyway / switch to manual proceed with no second split prompt; abort completes the abort path); scenario 08 counterfactual; checker pattern [introduced_by_pass: 7] [component: size-note-ordering]
+3. **The size note can override the direction agreed during stall-card discussion** — MEDIUM · lens: qa: step 12 re-presents a discussed card with the agreed direction as its recommendation, while move 3 says a stall card after a size note must recommend abort.
+   → Editor: incorporated — the stall card recommends abort as first presented; after *discuss*, step 12's re-presentation with the agreed direction governs and the size note stays a note; scenario 08 counterfactual; checker pattern [introduced_by_pass: 6] [component: size-note-recommendation]
+
+### Code corrections applied
+
+- iterate-review/examples/merge/08-size-note/expected-merge.md:37 — "confirming AR-1 yields a Converge fallback" ignores that confirm + add to register changes the register after capture → the example now says "for this review only", with every other Converge condition met, and notes the register case stays Continue
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (checkpoint-converge-conditions, streak 3 — findings p9#1 HIGH [8], p9#2 HIGH [8], p10#1 HIGH [9], p10#2 HIGH [9], p11#1 HIGH [9]; 5 of 5 fold-caused — every one traces to the pass-8 "covers the current content" clause): recommendation — simplify (narrow): stop enumerating inputs; rule 2 reads "**everything the runner sent the lenses** (the reviewed content and every input composed with it — intent, posture, register, staged note) is unchanged since capture, ignoring only the editor's own pass-log writes; if you can't establish that, it isn't"; guarantee lost: none; covered by: n/a. Accounting: p11#1 resolved (intent is something the runner sent); p9#1, p9#2, p10#1, p10#2 already incorporated and subsumed. Alternatives — simplify (remove): delete the freshness clause and restore the original "editor has no further changes pending" wording plus the blocker catch-all; guarantee lost: freshness across edits made while lenses run (reverts to the skills' pre-change behavior); covered by: none in the skill — the human chooses Converge. Accounting: p11#1 not resolved by removal → ordinary path: proposed as AR-3 (a human decision point remains at Converge, so PF-shipbar's trust boundary doesn't exclude it); p9#1 and p10#2 likewise revert to the pre-change behavior. Fold once more (add intent to the list); accept-the-risk omitted for the clause as a whole; chosen: simplify (narrow) (label retained, streak 0)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; folds unreviewed). No size note (1264 reviewed lines). No accepted risks open. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 18:58; head SHA `4ff71a1`.
