@@ -497,3 +497,32 @@ Recommendation: Continue (REVISE; folds unreviewed). H+M 2 → 4 (manual mode). 
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 20:41; head SHA `2030eb2`.
+
+## Pass 14 — 2026-12-05 21:09 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 504 lines) · **Diff size:** 2727 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **Recapturing branch and PR diffs can still omit the fold** — HIGH · lens: senior-dev, security, qa: folds edit working files, but `--scope=branch` reads committed history and `--scope=pr` reads the published PR; a recapture before the fold is committed or pushed sends the pre-fold diff, and the unchanged capture can then satisfy the freshness check.
+   → Editor: incorporated — step 16 now requires folds to be visible in the scope before recapture: working sees them on apply; branch once committed; pr once pushed (by the human or their standing instruction — the skill never commits or pushes on its own); until then the checkpoint names the not-yet-visible folds and withholds the Converge recommendation; checker rule folds-visible-before-recapture. Introduced by pass 13's fold [introduced_by_pass: 13] [component: diff-capture]
+
+### Code corrections applied
+
+- iterate-review/SKILL.md:893–895 (senior-dev, qa) — "the note never names the next decision's options" contradicts its own wording, which names Abort → now "the note names only the split action, Abort; it never lists the proceed options"; scenario 08 and checker aligned
+
+### New questions Codex raised
+
+(none)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; fold unreviewed). H+M 4 → 1. No size note, no open accepted risks, no card due (diff-capture at streak 2). Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 21:08; head SHA `1cab33d`.

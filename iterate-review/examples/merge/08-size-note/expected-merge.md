@@ -167,7 +167,7 @@ would carry the note, because the review has no earlier note.
 | Case B′'s fallback reads `otherwise Continue` or `otherwise Converge` | The fallback is the ordinary recommendation in full, which after a narrowed pass is Continue with normal selection |
 | The summary line says `Recommendation: Continue` under a split recommendation | The size note is the checkpoint's one recommendation: `Abort to split (size note); otherwise Continue` |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
-| Case B's note names *continue anyway* (unavailable if the pass cap also fired), or the stall card recommends *continue anyway* under the split note | The note never names options; the stall card shows its own legal ones and recommends abort to split |
+| Case B's note names *continue anyway* (unavailable if the pass cap also fired), or the stall card recommends *continue anyway* under the split note | The note names only Abort, never the proceed options; the stall card shows its own legal ones and recommends abort to split |
 | After a crash following *continue anyway*, resume shows the split prompt again | A resolved stall card is settled; resume applies its answer |
 | After *discuss*, the re-presented stall card still recommends abort | Step 12's re-presentation recommends the agreed direction |
 | In Case B″ the stall card appears before the coverage disclosure | The disclosure comes right after the size note, before any card |
