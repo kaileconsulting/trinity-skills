@@ -659,3 +659,40 @@ Recommendation: Continue (REVISE; folds unreviewed). H+M 2 → 3. AR-3 confirmed
 ### Diff snapshot reference
 
 Diff captured at 2026-12-06 16:09; head SHA `68897fe`.
+
+## Pass 19 — 2026-12-06 16:34 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 662 lines) · **Diff size:** 2895 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **An exclusions-only or empty recapture leaves an active review without its final hand-back** — HIGH · lens: senior-dev, security, qa: when a fold removes the last reviewed change but the pass log or an excluded lockfile remains, the runner excludes everything and exits without a summary; step 16's empty-recapture sentence covers only a raw empty diff.
+   → Editor: accepted-risk (AR-4) — the empty-diff exit (step 3) and the runner's nothing-left-after-exclusions exit both predate this change; the loop-economy plan doesn't touch them, and with the pass-18 empty-recapture sentence now deleted (finding 2) the behavior is exactly the original skill's. The human can still end the review explicitly; no finding is deferred and no loop ends without a human decision point. Descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5. State: proposed, then confirmed at this checkpoint (below) [introduced_by_pass: null] [component: diff-capture]
+2. **The empty-recapture hand-back reopens a sealed checkpoint** — HIGH · lens: senior-dev, security (qa as MEDIUM): handing back "on the last completed pass" after Continue reopens a block step 12 has sealed, leaving no writable place for split intent or a re-presented AR card.
+   → Editor: incorporated — the pass-18 empty-recapture sentence was an out-of-plan addition; deleted rather than patched, and a forbidden-phrase check keeps it out [introduced_by_pass: 18] [component: diff-capture]
+
+Editor's note (pushback, at the human's prompt): across passes 8–19 the editor folded nearly every finding, including several about behavior that predates this change, and kept adding out-of-plan rules (the freshness clause, diff-capture checks, this sentence) whose own seams drew the next round. From here, pre-existing or out-of-scope findings take `accepted-risk` or `disputed`, not new rules.
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Accepted-risk confirmation** (AR-4, diff-capture, proposed pass 19): recommendation — confirm, this review only (pre-existing exit behavior, untouched by this change); alternatives — confirm + add to register; reject; defer; discuss — free-form; chosen: confirm, this review only (AR-4 confirmed; descriptor ["PF-shipbar"], digest f15720df6fc3a868aa1de7a6a2df38b02394ff4a5defd26aa4a3e9a8312806c5) — via the human's wrap-up choice "Converge now, override … with AR-1–4 confirmed".
+
+### Checkpoint
+
+Recommendation (per step 14's rule): Continue — verdict REVISE, and pass 19's deletion is unreviewed. Chosen: **Converge (human override over REVISE)** — the human judged the remaining findings to be the long tail of out-of-plan additions and pre-existing behavior. All accepted risks (AR-1, AR-2, AR-3, AR-4) confirmed; nothing proposed or reopened. Phase 1 docs follow.
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-06 16:33; head SHA `ee74fbe`.

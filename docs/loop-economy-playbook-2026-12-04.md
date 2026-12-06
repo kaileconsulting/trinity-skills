@@ -99,7 +99,7 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 - No runner file changes in this release.
 
 **Iterate-review:** YES (rationale: the follow-up form of accepted-risk and the size advisory change iterate-review's dispositions and checkpoint, next to the convergence trust boundary)
-**Status:** implemented on `kyle/loop-economy-impl`; iterate-review paused after pass 10 (2026-12-05, REVISE; log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`)
+**Status:** reviewed — iterate-review converged by human override at pass 19 (2026-12-06; AR-1–4 confirmed; log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`)
 
 ### Phase 1 — Closeout: CHANGELOG (incl. 2.6.2 correction), README, doc sweep (~1h)
 **Deliverables:**
@@ -187,12 +187,12 @@ the tooling will populate them.
 Updated automatically on each iterate-review pass. Single-page view of
 where each phase stands in the review lifecycle.
 
+-->
+
 | Phase | Iterate-review | Status | Last pass | Pass log |
 |-------|----------------|--------|-----------|----------|
-| Phase 0 | NO  | n/a | n/a | n/a |
-| Phase 1 | YES | not started | — | — |
-| Phase 2 | CONDITIONAL | not started | — | — |
--->
+| Phase 0 | YES | reviewed (converged by human override over REVISE at pass 19; AR-1–4 confirmed) | 19 (2026-12-06) | [`docs/reviews/code-review-branch-kyle-loop-economy-impl.md`](reviews/code-review-branch-kyle-loop-economy-impl.md) |
+| Phase 1 | NO | not started | — | — |
 
 ## Pre-flight review pass (the editor, YYYY-MM-DD) [HISTORICAL]
 

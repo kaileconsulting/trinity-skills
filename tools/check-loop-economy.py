@@ -72,8 +72,6 @@ RULES: list[tuple[str, str, list[str]]] = [
     ("diff-recaptured-each-pass", "Continue recaptures the scoped diff before every pass",
      [r"recapture the scoped diff with step 3's command",
       r"never reuse an earlier pass's capture"]),
-    ("empty-recapture-hands-back", "an empty recapture hands back at the checkpoint",
-     [r"if the recapture is empty \(a fold removed the last change\), don't start a pass: hand back at the checkpoint on the last completed pass"]),
     ("tbd-written-bare", "the TBD sentinel is written bare, not in a code span",
      [r"tbd until one exists - written bare, not in a code span: it's a keyword, not a value"]),
     ("disclosure-before-stall-card", "coverage disclosure comes right after the size note, before any card",
@@ -158,7 +156,8 @@ def step14(norm: str) -> str:
 # Phrases that must NOT appear: new card counts or enforcement wording.
 FORBIDDEN: list[tuple[str, str, list[str]]] = [
     ("no-fold-visibility-check", "the fold-visibility check was removed at simplification card 11 (pass 18)",
-     [r"folds missing from the capture", r"check that the folds live where the scope reads"]),
+     [r"folds missing from the capture", r"check that the folds live where the scope reads",
+      r"if the recapture is empty \(a fold removed the last change\)"]),
     ("no-seventh-card", "no seventh named human-judgment moment",
      [r"seven named human-judgment moments", r"seventh named human-judgment moment"]),
     ("no-skip-flag", "no lens-skip runner flag",
