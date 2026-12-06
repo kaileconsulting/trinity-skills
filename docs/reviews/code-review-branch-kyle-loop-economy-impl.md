@@ -561,3 +561,32 @@ Recommendation: Continue (REVISE; folds unreviewed). H+M 1 → 2. No size note, 
 ### Diff snapshot reference
 
 Diff captured at 2026-12-06 12:29; head SHA `bff0fbb`.
+
+## Pass 16 — 2026-12-06 12:32 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 568 lines) · **Diff size:** 2799 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **A folded file can appear in the recaptured diff while its fold is missing** — HIGH · lens: senior-dev, security, qa: the capture check tests file presence; a file already in the branch diff from an earlier commit passes while its new fold is uncommitted, and a committed fold that restores a file to base correctly drops it from the diff but fails the check.
+   → Editor: incorporated — step 16's check now tests where the folds live, by state, not path presence: working — nothing folded is staged-only or untracked; branch — nothing uncommitted; pr — nothing unpushed (local head = PR head). An already-listed file with an uncommitted fold fails it; a committed fold that restores a file to base passes. Step 14's guardrail and the checker updated. Introduced by pass 15's narrow [introduced_by_pass: 15] [component: diff-capture]
+
+### Code corrections applied
+
+(none)
+
+### New questions Codex raised
+
+(none)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; fold unreviewed). H+M 2 → 1. No size note, no open accepted risks. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-06 12:31; head SHA `31dd6fb`.
