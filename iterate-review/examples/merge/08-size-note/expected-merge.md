@@ -28,7 +28,7 @@ Size advisory: 6703 reviewed lines (6912 captured) > 3,000
 **Expected checkpoint hand-back.** The first line is the note. One `AR-1` is
 proposed, so its confirmation card follows the note and doesn't precede it:
 
-> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`; otherwise proceed with the ordinary choice in the summary below.
+> Size note: this pass reviewed `6703` lines (`6912` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k). I recommend splitting into phases: choose **Abort** on the decision that follows and start a phasing plan with `/create-plan`; otherwise proceed with the choices below.
 >
 > *(then the AR-1 confirmation card)*
 >
@@ -80,7 +80,7 @@ loop mode. Folds grew the diff:
 At pass 3 two things are due at once. The size note comes first, then the
 non-convergence stall card:
 
-> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose the stall card's **abort** and start a phasing plan with `/create-plan`, or **continue anyway** / **switch to manual** to proceed.
+> Size note: this pass reviewed `3260` lines (`3410` captured). Loops whose pass-1 diff was over 3,000 lines run 6+ passes about twice as often (28% at 3–5k, 24% at 5k+, vs 14% at 1–3k; measured by pass-1 size — this review crossed the line at pass 3). I recommend splitting into phases: choose **Abort** on the decision that follows and start a phasing plan with `/create-plan`; otherwise proceed with the choices below.
 >
 > *(then the non-convergence stall card with its cluster section: recommendation **abort** (to split); alternatives continue anyway, switch to manual; or type to discuss)*
 
@@ -158,7 +158,7 @@ would carry the note, because the review has no earlier note.
 | Case B′'s fallback reads `otherwise Continue` or `otherwise Converge` | The fallback is the ordinary recommendation in full, which after a narrowed pass is Continue with normal selection |
 | The summary line says `Recommendation: Continue` under a split recommendation | The size note is the checkpoint's one recommendation: `Abort to split (size note); otherwise Continue` |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note halts loop mode |
-| Case B's note says "Continue", or the stall card recommends *continue anyway* under the split note | With the stall card, the note names that card's choices, and both recommend abort to split |
+| Case B's note names *continue anyway* (unavailable if the pass cap also fired), or the stall card recommends *continue anyway* under the split note | The note never names options; the stall card shows its own legal ones and recommends abort to split |
 | After a crash following *continue anyway*, resume shows the split prompt again | A resolved stall card is settled; resume applies its answer |
 | After *discuss*, the re-presented stall card still recommends abort | Step 12's re-presentation recommends the agreed direction |
 | A second note at pass 4 in Case B | At most once per review: an earlier pass's note suppresses later ones |

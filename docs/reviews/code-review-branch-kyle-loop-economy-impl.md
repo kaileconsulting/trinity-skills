@@ -427,3 +427,38 @@ Recommendation: Continue (REVISE; folds unreviewed). No size note (1264 reviewed
 ### Diff snapshot reference
 
 Diff captured at 2026-12-05 18:58; head SHA `4ff71a1`.
+
+## Pass 12 — 2026-12-05 19:31 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 914 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 434 lines) · **Diff size:** 2629 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+### Findings
+
+1. **An excluded edit can change which lenses Converge requires** — HIGH · lens: senior-dev, security, qa: selection reads the original diff before exclusions, but the freshness catch-all covers only what the runner sent the lenses; an edit to excluded content during fan-out can change normal selection (e.g. add security) while the reviewed diff stays byte-identical.
+   → Editor: incorporated — the catch-all now covers everything the runner read for this pass: in iterate-review, the captured diff before exclusions (which drives lens selection and exclusion audits) plus every composed input; iterate-plan says "read" too; parity pattern updated. Introduced by pass 11's narrow [introduced_by_pass: 11] [component: checkpoint-converge-conditions]
+2. **The size note can offer auto-continue after the pass budget is exhausted** — MEDIUM · lens: qa: with size note, stall card and pass cap coinciding, the note names *continue anyway*, which resets the stall window but supplies no budget.
+   → Editor: incorporated (by simplification) — card size-note-recommendation, narrow: the note never names the next decision's options ("choose Abort on the decision that follows …; otherwise proceed with the choices below"); stall-card-specific variants deleted; the stall card still recommends abort as first presented; scenario 08 and checker updated [introduced_by_pass: 6] [component: size-note-recommendation]
+
+### Code corrections applied
+
+- iterate-review/SKILL.md:675 — the size-note guardrail says a note always halts, while move 3 says a settled stall card is applied without another halt → the guardrail now cross-references the settled-card exception
+
+### New questions Codex raised
+
+(none)
+
+### Decision cards
+
+- **Simplification card** (size-note-recommendation, streak 3 — findings p10#3 MED [2], p11#3 MED [6], p12#2 MED [6]; 3 of 3 fold-caused): recommendation — simplify (narrow): the note stops naming any decision's choices; it always reads "I recommend splitting into phases: choose **Abort** on the decision that follows and start a phasing plan with `/create-plan`; otherwise proceed with the choices below", and the stall-card-specific wording (naming its choices, the coverage-disclosure variant) is deleted; the stall card's own rule that it recommends abort as first presented stays. Guarantee lost: the note no longer lists the following decision's proceed options; covered by: that decision itself, which shows exactly its legal options. Accounting: p12#2 resolved (the note names no choice that might be unavailable); p10#3, p11#3 already incorporated, unaffected. Alternatives — simplify (remove): delete the stall-card coupling entirely, including "the stall card recommends abort" (guarantee lost: the note and card can disagree, reopening p6#4; covered by: none); fold once more (drop *continue anyway* from the note when the cap has fired); accept the risk (a note naming an unavailable option, while the card itself shows only legal ones); chosen: simplify (narrow) (label retained, streak 0)
+
+### Checkpoint
+
+Recommendation: Continue (REVISE; folds unreviewed). H+M 3 → 2. No size note, no open accepted risks. Chosen: Continue (manual).
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-05 19:30; head SHA `b108508`.

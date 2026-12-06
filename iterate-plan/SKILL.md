@@ -1141,7 +1141,7 @@ performed by the runner, deterministically.
        established.
     2. Otherwise recommend **Converge** when aggregate `verdict ==
        APPROVE` **covers the current content** — **everything the runner
-       sent the lenses** (the plan and every input composed with it:
+       read for this pass** (the plan and every input composed with it:
        register, staged note) is unchanged since capture, ignoring only the
        editor's own pass-log writes for this pass (the pass log lives in
        the plan file, so a clean APPROVE whose only change is this pass's
