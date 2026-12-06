@@ -108,7 +108,9 @@ performed by the runner, deterministically.
    **Lens selection is deterministic and performed by `run-pass`** — every
    iterate-plan lens is `always: true` per `lenses/README.md`, so selection
    is the full lens set; pass `--lenses <ids>` only to deliberately force a
-   subset (e.g. retrying one lens). Composition is likewise the runner's:
+   subset (e.g. retrying one lens, or a lens skip the human agreed to under
+   the [Loop economy](#loop-economy--moves-the-editor-may-recommend)
+   guidance). Composition is likewise the runner's:
    shared `reviewer-prompt.md` + the lens's ROLE/FOCUS fragment + a
    `=== MATCHED CONTEXT ===` block (the lens's `matched_context` framing
    line plus the plan H2 sections named in its `requires_sections` — exact

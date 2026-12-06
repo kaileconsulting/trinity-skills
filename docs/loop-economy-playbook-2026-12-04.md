@@ -112,16 +112,16 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 - The 2.6.2 cost claim is qualified.
 
 **Iterate-review:** NO (rationale: docs-only)
-**Status:** not started
+**Status:** done (2026-12-06) — CHANGELOG 2.7.0 + 2.6.2 correction, README playbook section and guardrail count, doc sweep (both SKILL.md `--lenses` wording, lens READMEs, examples index, tools README)
 
 ## Acceptance criteria
 
-- [ ] Deferral appears only as a recommendation on the existing accepted-risk card, and the size advisory only as a checkpoint-recommendation note answered with the ordinary checkpoint choice; lens skip appears only as playbook guidance that says to ask first and to run normal selection before the editor recommends Converge, leaving the human's checkpoint choices unchanged.
-- [ ] A follow-up deferral is an `accepted-risk (AR-<n>, follow-up <ref>)` governed by accepted-risk's existing rules unchanged; its disposition carries the drafted title, repro, scope, and reference, and the confirmation card shows them.
-- [ ] The size note uses the summary's reviewed count, appears at most once per review (the first checkpoint over 3k with no prior note), and halts loop mode.
-- [ ] Each skill's checkpoint links to its playbook section.
-- [ ] `tools/check-all.sh` green; no runner changes.
-- [ ] CHANGELOG 2.7.0 + 2.6.2 correction; README updated.
+- [x] Deferral appears only as a recommendation on the existing accepted-risk card, and the size advisory only as a checkpoint-recommendation note answered with the ordinary checkpoint choice; lens skip appears only as playbook guidance that says to ask first and to run normal selection before the editor recommends Converge, leaving the human's checkpoint choices unchanged.
+- [x] A follow-up deferral is an `accepted-risk (AR-<n>, follow-up <ref>)` governed by accepted-risk's existing rules unchanged; its disposition carries the drafted title, repro, scope, and reference, and the confirmation card shows them.
+- [x] The size note uses the summary's reviewed count, appears at most once per review (the first checkpoint over 3k with no prior note), and halts loop mode.
+- [x] Each skill's checkpoint links to its playbook section.
+- [x] `tools/check-all.sh` green; no runner changes.
+- [x] CHANGELOG 2.7.0 + 2.6.2 correction; README updated.
 
 ## Risks
 
@@ -157,7 +157,7 @@ Extra prompts could slow loops in the opposite direction.
 
 ## Closeout
 
-- [ ] CHANGELOG 2.7.0 dated; README updated.
+- [x] CHANGELOG 2.7.0 dated; README updated.
 - [ ] Update memory (`reviewer-model-ab`, `codex-quota`, `trinity-expansion`): 2.7.0 shipped, playbook location.
 - [ ] Move plan to archive: `git mv docs/loop-economy-playbook-2026-12-04.md docs/archive/`.
 - [ ] Final commit with a "shipped" message referencing this plan.

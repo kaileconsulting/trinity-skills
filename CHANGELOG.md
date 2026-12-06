@@ -1,5 +1,53 @@
 # Changelog
 
+## 2.7.0 — 2026-12-06 — loop economy playbook
+
+Three moves for making review loops converge faster and cheaper, written
+into the skills as **recommendations the editor makes to you, never rules
+that apply themselves**. Each one reaches you through a decision point that
+already exists. There are no runner changes, no new card types and no
+schema bump. Plan: `docs/loop-economy-playbook-2026-12-04.md`.
+
+- **Lens skip (both skills), guidance only.** Once a lens has approved on
+  two consecutive passes, the editor may suggest leaving it out for a pass
+  or two using the existing `--lenses` flag, under four principles: ask
+  first and get a clear yes; before every narrowed pass, check whether
+  anything the lens would receive has changed in its area (if unsure, use
+  normal selection); run a normal-selection pass before recommending
+  Converge. Each checkpoint now applies one ordered rule: **coverage
+  first** (a pass that left out a normally selected lens, or whose coverage
+  can't be established, gets "Continue with normal selection" and names the
+  missing lenses), then the Converge conditions, then Continue. Skips are
+  suggested only at a hand-back where coverage was full, and never by
+  pausing a loop.
+- **Accepted risk with a follow-up (iterate-review).** Deferring a finding
+  to a follow-up ticket *is* an ordinary accepted risk,
+  `accepted-risk (AR-<n>, follow-up <ref>)`, under the same lifecycle,
+  confirmation card and Converge gate. The disposition also carries a
+  drafted ticket (title, repro, scope `XS`/`S`) and a reference, in plain
+  text shown in code spans, and the existing card shows them. The skill
+  never files tickets; the project's own instructions or skills do.
+- **Size note (iterate-review).** At the first checkpoint whose own pass
+  reviewed more than 3,000 lines, the hand-back opens with a note
+  recommending a split into phases (Abort, then `/create-plan`). It appears
+  at most once per review and halts loop mode. Evidence: across 357 review
+  logs, loops whose pass-1 diff was 1–3k lines ran 6+ passes 14% of the
+  time; at 3–5k it was 28%, and at 5k+ 24%.
+
+Also from the Phase 0 review: Converge is recommended only when everything
+the runner used for the pass is unchanged since capture and nothing this
+skill defines as Converge-blocking is open; Continue recaptures the scoped
+diff before every pass. Checks: new parity rules (including two scoped to
+each skill's checkpoint step), `tools/check-loop-economy.py` for the
+iterate-review-only rules, and worked examples `examples/merge/07-…` and
+`08-…`.
+
+**Review.** Phase 0's iterate-review ran 19 passes and was converged by the
+owner's override over a REVISE, with four accepted risks confirmed (AR-1 to AR-4).
+Most of the length came from the editor folding nearly every finding,
+including ones about behavior that predates the change. Log:
+`docs/reviews/code-review-branch-kyle-loop-economy-impl.md`.
+
 ## 2.6.2 — 2026-12-03 — reviewer model moved to gpt-6.2-sol
 
 Both runners now pass `-m gpt-6.2-sol` (`CODEX_MODEL` in
@@ -34,6 +82,14 @@ through a reload. Both missed the "Matched" vs "Updated" label.
 `used_percent` is whole points; the token counts are the steadier signal.
 Watch the next real passes for misses that need context outside the diff,
 since 6.2 did not read beyond it here.
+
+**Correction (2026-12-04): large diffs cost more.** "About 1 point" above
+held for that one 5,497-line pass. Across the sessions of 2026-12-03, on
+large diffs (first call 120–250k tokens) a `gpt-6.2-sol` lens spent a median
+1.47 M tokens over 7 tool calls, against 591 k tokens over 3 calls on
+`gpt-6.1-sol`: about 2.5× the tokens per large-diff lens. Window cost per
+token is about equal, so cost scales with how much each pass explores and
+how many passes and lenses run. Don't read "~1 point per pass" as general.
 
 ## 2.6.1 — 2026-11-10 — reviewer model moved to gpt-6.1-sol
 

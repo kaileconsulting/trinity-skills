@@ -12,7 +12,7 @@ id: <slug>                       # unique lens id, also its attribution tag
 skill: iterate-review            # owning skill
 role: <one-line role title>
 selection:
-  always: true|false             # true = runs on every pass (the floor lens)
+  always: true|false             # true = selected on every pass (the floor lens)
   match: any                     # ANY path_glob OR content_regex match selects the lens
   path_globs: [ ... ]            # globs over changed file paths (see Matching semantics)
   content_regexes: [ ... ]       # regexes over added/removed diff lines
@@ -24,7 +24,7 @@ matched_context: <framing prepended for this lens; v1 = framing, not extraction>
 
 ## Selection rules (deterministic — no LLM router)
 
-`senior-dev` is the **floor**: always runs. `security` and `qa` are selected by heuristics over the diff (changed paths + added/removed content). **Any** heuristic match selects the lens.
+`senior-dev` is the **floor**: always selected. (Selection is the default; a human can still agree to leave a lens out for a pass under the skill's Loop economy lens-skip guidance, and the checkpoint then recommends a normal-selection pass before any Converge.) `security` and `qa` are selected by heuristics over the diff (changed paths + added/removed content). **Any** heuristic match selects the lens.
 
 | Lens | Runs when |
 |---|---|
