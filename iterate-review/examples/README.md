@@ -7,7 +7,7 @@ Validate everything here with `tools/check-examples.py` from the repo root.
 | Path | What it covers |
 |---|---|
 | [`selection/`](selection/) | Deterministic lens routing — golden fixtures **plus a runnable reference implementation** |
-| [`merge/`](merge/) | Semantic merge, worst-of aggregation, `FAILED` handling, attribution — goldens, read not run |
+| [`merge/`](merge/) | Semantic merge, worst-of aggregation, `FAILED` handling, attribution, plus the loop-economy follow-up accepted risk (07) and size note (08) — goldens, read not run |
 | `pass-1-response.json` | Reference well-formed single-lens Codex response |
 | `pass-1-patch-marker-violation.response.json` | Schema-valid response that violates the *behavioral* no-patches rule |
 

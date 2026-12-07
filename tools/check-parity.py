@@ -235,6 +235,23 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
      [r"failed lens after retry is skipped for streak purposes"]),
     ("component-threshold-literal", "the threshold is a literal in each SKILL.md",
      [r"the cluster threshold, \d+,"]),
+    # --- loop economy (2.7.0): lens skip is guidance only, in both skills ----
+    # Few on purpose: the playbook is guidance, so only its commitments are
+    # pinned. iterate-review's two extra moves are in check-loop-economy.py.
+    ("economy-playbook-section", "a Loop economy playbook section the checkpoint points to",
+     [r"## loop economy - moves the editor may recommend",
+      r"\(#loop-economy--moves-the-editor-may-recommend\)",
+      r"(they are recommendations, never rules|it is a recommendation, never a rule)"]),
+    ("economy-lens-skip-p1", "lens skip: only after two consecutive approvals",
+     [r"only after that lens has approved on two consecutive passes in which it ran"]),
+    ("economy-lens-skip-p2", "lens skip: ask first, get a clear yes",
+     [r"ask the human first and get a clear yes\. never skip on your own, and silence isn't a yes"]),
+    ("economy-lens-skip-p3", "lens skip: check what changed; when unsure, normal selection",
+     [r"before every narrowed pass, look at what has changed since that lens last approved\. if any change touches that lens's area, or you can't tell, run normal selection instead",
+      r"normal selection for the upcoming pass minus only the agreed lens, never last pass's list reused"]),
+    ("economy-lens-skip-p4", "lens skip: a normal-selection pass before recommending Converge",
+     [r"run a normal-selection pass before you recommend converge\. the human's checkpoint choices are unchanged"]),
+
     # --- simplification card (simplification gate Phase 1, §3/§4) ---------
     ("card-sixth-moment", "the simplification card is the sixth named human-judgment moment",
      [r"six named human-judgment moments", r"simplification card - the sixth named human-judgment moment"]),
@@ -358,7 +375,34 @@ FORBIDDEN: list[tuple[str, str, dict[str, list[str]]]] = [
      {"iterate-plan": [], "iterate-review": [r"split the plan", r"split-plan"]}),
     ("accept-risk-not-on-plan-card", "iterate-plan's simplification card does not offer accept-the-risk",
      {"iterate-plan": [r"accept the risk when the posture permits"], "iterate-review": []}),
+    ("follow-up-ar-iterate-review-only", "accepted risk with a follow-up is iterate-review only",
+     {"iterate-plan": [r"follow-up <ref", r"follow-up card:"], "iterate-review": []}),
+    ("size-note-iterate-review-only", "the size note and its loop halt are iterate-review only",
+     {"iterate-plan": [r"size advisory:", r"size note\. when this pass reviewed",
+                       r"size note \(iterate-review only", r"i recommend splitting into phases"],
+      "iterate-review": []}),
 ]
+
+
+# Rules whose PLACEMENT is the point: they must hold inside each skill's
+# checkpoint step, not merely somewhere in the file (pass-4 finding 3). Bounds
+# are matched against normalised text: (start, end) per skill.
+CHECKPOINT_BOUNDS: dict[str, tuple[str, str]] = {
+    "iterate-review": (r"14\. checkpoint - continue / converge / abort", r"15\. if --once was set"),
+    "iterate-plan": (r"10\. checkpoint - continue / converge / abort / \(l\)oop", r"## on converge - sonnet-handoff"),
+}
+CHECKPOINT_RULES: list[tuple[str, str, list[str]]] = [
+    ("checkpoint-coverage-first", "coverage-first sits in the checkpoint step, before the Converge recommendation",
+     # matched IN ORDER: coverage must come before the Converge bullet
+     [r"coverage first\. if this pass left out a lens that normal selection would have picked, or you can't tell, recommend continue with normal selection and name the missing lens",
+      r"otherwise recommend converge when aggregate"]),
+]
+
+
+def checkpoint_text(norm: str, skill: str) -> str:
+    start, end = CHECKPOINT_BOUNDS[skill]
+    m = re.search(start + r"(.*?)" + end, norm, re.S)
+    return m.group(1) if m else ""
 
 
 def normalise(text: str) -> str:
@@ -453,6 +497,30 @@ def main(argv: list[str]) -> int:
                 where = first_line_matching(pats_for(patterns, skill)[0], lines)
                 print(f"              {skill}/SKILL.md:{where}")
 
+    # -- checkpoint-scoped rules: must hold inside each checkpoint step -------
+    print()
+    print("checkpoint-scoped rules (inside each skill's checkpoint step)")
+    for rule_id, desc, pats in CHECKPOINT_RULES:
+        absent = []
+        for skill in SKILLS:
+            cp_text = checkpoint_text(docs[skill][0], skill)
+            pos, ok = 0, bool(cp_text)
+            for p in pats:  # sequential: each pattern after the previous one
+                m = re.compile(p).search(cp_text, pos) if ok else None
+                if not m:
+                    ok = False
+                    break
+                pos = m.end()
+            if not ok:
+                absent.append(skill)
+        if not absent:
+            print(f"  OK          {rule_id:<{width}}  {desc}")
+        else:
+            gaps.append(rule_id)
+            print(f"  PARITY GAP  {rule_id:<{width}}  {desc}")
+            for skill in absent:
+                print(f"              -> not inside {skill}'s checkpoint step")
+
     # -- forbidden phrases: must be absent -----------------------------------
     print()
     print("forbidden phrases (must be absent)")
@@ -494,8 +562,9 @@ def main(argv: list[str]) -> int:
                 print(f"              {skill}: {digest[:64]}")
 
     print()
-    ok = len(RULES) - len(gaps) - len(missing)
-    print(f"{ok}/{len(RULES)} rules in parity; "
+    total = len(RULES) + len(CHECKPOINT_RULES)
+    ok = total - len(gaps) - len(missing)
+    print(f"{ok}/{total} rules in parity (incl. {len(CHECKPOINT_RULES)} checkpoint-scoped); "
           f"{len(SHARED_BIN_FILES) - len(drifted)}/{len(SHARED_BIN_FILES)} "
           f"shared files byte-identical")
     if gaps:

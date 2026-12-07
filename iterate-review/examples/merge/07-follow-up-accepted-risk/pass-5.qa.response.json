@@ -1,0 +1,21 @@
+{
+  "verdict": "REVISE",
+  "findings": [
+    {
+      "title": "Exports over ~100k rows now fail with a gateway timeout",
+      "severity": "HIGH",
+      "description": "reports/export.ts:96 — the last revision buffers the whole result set before streaming so the CSV can be sorted in memory. For orgs with more than ~100k matching rows, serialization exceeds the 30s gateway limit and the request returns 504; those users cannot export the report at all. Smaller exports are unaffected.",
+      "suggested_action": "Move large exports off the request path (a background job that streams to storage and notifies on completion), or restore streaming without the in-memory sort.",
+      "register_ref": null
+    },
+    {
+      "title": "Retry banner copy says 'saved' before the save resolves",
+      "severity": "LOW",
+      "description": "ui/RetryBanner.vue:22 shows 'Saved' optimistically; on failure it flips to the error state within one tick.",
+      "suggested_action": "Show 'Saving…' until the request resolves.",
+      "register_ref": null
+    }
+  ],
+  "code_corrections": [],
+  "new_questions": []
+}

@@ -108,7 +108,9 @@ performed by the runner, deterministically.
    **Lens selection is deterministic and performed by `run-pass`** — every
    iterate-plan lens is `always: true` per `lenses/README.md`, so selection
    is the full lens set; pass `--lenses <ids>` only to deliberately force a
-   subset (e.g. retrying one lens). Composition is likewise the runner's:
+   subset (e.g. retrying one lens, or a lens skip the human agreed to under
+   the [Loop economy](#loop-economy--moves-the-editor-may-recommend)
+   guidance). Composition is likewise the runner's:
    shared `reviewer-prompt.md` + the lens's ROLE/FOCUS fragment + a
    `=== MATCHED CONTEXT ===` block (the lens's `matched_context` framing
    line plus the plan H2 sections named in its `requires_sections` — exact
@@ -1129,12 +1131,23 @@ performed by the runner, deterministically.
     *required* before Converge can succeed; deferring is a legitimate
     outcome that leaves the item queued for the next checkpoint.
 
-    - Recommend **Converge** when aggregate `verdict == APPROVE`, no lens is
-      `FAILED`, the editor has no further changes pending, and **no `AR-<n>`
-      remains in `proposed` or `reopened` state** (step 8's accounting
-      table). One APPROVE + no-further-changes + no open accepted-risk item
-      is enough.
+    - **Coverage first.** If this pass left out a lens that normal selection
+      would have picked, or you can't tell, recommend **Continue with normal
+      selection** and name the missing lens when you know it, whatever the
+      verdict. This is a
+      recommendation, not a gate.
+    - Otherwise recommend **Converge** when aggregate `verdict == APPROVE`,
+      no lens is `FAILED`, the editor has no further changes pending,
+      **no `AR-<n>` remains in `proposed` or `reopened` state** (step 8's
+      accounting table), and nothing else this skill says blocks Converge
+      is open (a deferred `needs_human` question or an invalidated
+      register match, for example).
     - Recommend **Continue** otherwise. Never auto-decide convergence.
+
+    **Loop economy.** The checkpoint is where the playbook's one move for
+    plan review, lens skip, is offered when it fits: see
+    [Loop economy](#loop-economy--moves-the-editor-may-recommend).
+    It never auto-applies.
 
     **Loop mode (opt-in).** If invoked with `--loop` / `--until-approve`, or if
     the user picks **(L)oop from here** at this checkpoint, auto-continue
@@ -1394,6 +1407,32 @@ pass exists iff its summary exists), `run.lock` (+ transient
 for standalone `run-lens` output. Pruned at Converge (step 15) unless
 `--keep-state`; swept later by `prune-state --older-than` for abandoned runs.
 
+## Loop economy — moves the editor may recommend
+
+A move that has made loops converge faster and cheaper, learned from six
+months of runs. **It is a recommendation, never a rule.** Nothing here
+applies itself, and you should judge whether it fits the review in front of
+you. (`iterate-review`'s playbook has two more moves that only apply to code
+review.)
+
+**Lens skip.** A lens that keeps approving is probably done. You may suggest
+letting it sit out a pass or two with the existing `--lenses` flag:
+1. Only after that lens has approved on two consecutive passes in which it
+   ran.
+2. Ask the human first and get a clear yes. Never skip on your own, and
+   silence isn't a yes.
+3. Before every narrowed pass, look at what has changed since that lens
+   last approved. If any change touches that lens's area, or you can't
+   tell, run normal selection instead. Otherwise `--lenses` is normal
+   selection for the upcoming pass minus only the agreed lens, never last
+   pass's list reused.
+4. Run a normal-selection pass before you recommend Converge. The human's
+   checkpoint choices are unchanged.
+
+*Why:* in 11 loops where a lens approved twice in a row, it never raised an
+incorporated HIGH/MEDIUM afterwards. It helps ordinary loops finish; on
+giant loops no lens approves twice.
+
 ## Pointers
 
 - `reviewer-prompt.md` — canonical reviewer prompt sent to Codex.
@@ -1455,8 +1494,8 @@ for standalone `run-lens` output. Pruned at Converge (step 15) unless
   passes without prompting, but it is *not silent* — every pass appends its
   HISTORICAL block, and the loop always halts and returns to the human at
   APPROVE or any guardrail (step 10). Loop mode automates `Continue` only.
-- Skill never decides convergence. Suggests when verdict=APPROVE +
-  the editor reports no further changes; human always confirms. **Loop mode never
+- Skill never decides convergence. Suggests it only when step 10's
+  Converge recommendation holds; human always confirms. **Loop mode never
   auto-converges** — it stops at APPROVE and presents the Converge decision.
 - Fan-out is one Codex call per selected lens; the editor merges (semantic dedupe,
   worst-of verdict, lens attribution). A selected lens that fails after one

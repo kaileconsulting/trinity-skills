@@ -23,6 +23,7 @@ import io
 import os
 import re
 import sys
+import shutil
 import tempfile
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -370,6 +371,47 @@ def test_parity() -> None:
     record("parity: absent-from-both distinguished from a gap",
            rc == 1 and "MISSING FROM BOTH" in out and "PARITY GAP" not in out)
 
+    # Loop economy: weakening principle 3's fallback in one skill (keeping the
+    # bare "run normal selection instead") must be a gap.
+    cp.load = stripper("iterate-plan", "if any change touches that lens's area, or you can't tell, ")
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: weakened lens-skip fallback conditions -> gap",
+           rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
+
+    # The size note is iterate-review only: its current checkpoint paragraph
+    # copied into iterate-plan must be caught (pass-20 finding 5).
+    def copier(skill):
+        norm, lines = real_load(skill)
+        if skill == "iterate-plan":
+            rnorm, _ = real_load("iterate-review")
+            i = rnorm.index("size note. when this pass reviewed")
+            norm += " " + rnorm[i:i + 200]
+        return norm, lines
+    cp.load = copier
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: current size-note text copied into iterate-plan -> forbidden",
+           rc == 1 and re.search(r"PRESENT\s+size-note-iterate-review-only", out) is not None)
+
+    # The coverage-first bullet must sit inside the checkpoint step, before
+    # the Converge bullet: swap the two (wording intact) and expect a gap.
+    def swapper(skill_name):
+        def _load(skill):
+            norm, lines = real_load(skill)
+            if skill == skill_name:
+                i = norm.index("- coverage first.")
+                j = norm.index("- otherwise recommend converge")
+                k = norm.index("- recommend continue otherwise")
+                norm = norm[:i] + norm[j:k] + norm[i:j] + norm[k:]
+            return norm, lines
+        return _load
+    cp.load = swapper("iterate-plan")
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: Converge bullet before coverage in the plan checkpoint -> gap",
+           rc == 1 and re.search(r"PARITY GAP\s+checkpoint-coverage-first", out) is not None)
+
     cp.RULES = [("bogus", "d", [r"one codex call per selected lens",
                                 r"zzz-cannot-match-zzz"])]
     rc, out = loud(cp.main, [])
@@ -576,9 +618,89 @@ def test_runners() -> None:
     cr.results.clear()
 
 
+# ---------------------------------------------------------------------------
+# check-loop-economy.py
+# ---------------------------------------------------------------------------
+
+def failed_ids(out: str) -> set[str]:
+    """The ids on a checker's own FAILED summary line, nothing else."""
+    m = re.search(r"^FAILED \(\d+\): (.+)$", out, re.M)
+    return set(m.group(1).split(", ")) if m else set()
+
+
+def test_loop_economy() -> None:
+    le = load(os.path.join(TOOLS, "check-loop-economy.py"), "le")
+    real_skill, real_merge = le.SKILL, le.MERGE
+    with open(real_skill, encoding="utf-8") as fh:
+        text = fh.read()
+
+    rc = quiet(le.main)
+    record("loop-economy: baseline passes", rc == 0, f"exit {rc}")
+
+    tmp = tempfile.mkdtemp(prefix="loop-economy-")
+    try:
+        _loop_economy_cases(le, text, tmp, real_skill, real_merge)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _loop_economy_cases(le, text, tmp, real_skill, real_merge) -> None:
+
+    def run_with(skill_text: str, merge_dir: str = real_merge):
+        path = os.path.join(tmp, "SKILL.md")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(skill_text)
+        le.SKILL, le.MERGE = path, merge_dir
+        try:
+            return loud(le.main)
+        finally:
+            le.SKILL, le.MERGE = real_skill, real_merge
+
+    rc, out = run_with(text.replace("The skill never files anything", "The skill files it"))
+    record("loop-economy: dropped never-files rule detected",
+           rc == 1 and "followup-never-files" in failed_ids(out))
+
+    rc, out = run_with(text.replace("the first time a pass reviews more than 3,000 lines",
+                                    "whenever a pass reviews at least 3,000 lines"))
+    record("loop-economy: changed size threshold wording detected",
+           rc == 1 and "size-when" in failed_ids(out))
+
+    # The size-note rule moved out of step 14 (wording intact) must fail on
+    # placement, not pass on presence.
+    para_start = text.index("    **Size note.** When this pass reviewed")
+    para_end = text.index("\n\n", para_start) + 2
+    para = text[para_start:para_end]
+    moved = text[:para_start] + text[para_end:]
+    anchor = "15. **If `--once` was set**"
+    moved = moved.replace(anchor, anchor + "\n\n" + para, 1)
+    rc, out = run_with(moved)
+    record("loop-economy: size-note rule relocated out of step 14 detected",
+           rc == 1 and "size-checkpoint-step" in failed_ids(out))
+
+    rc, out = run_with(text.replace(
+        "this checkpoint carries the size note → stop and hand back",
+        "this checkpoint carries the size note → continue automatically", 1))
+    record("loop-economy: size-note guardrail that auto-continues detected",
+           rc == 1 and "size-checkpoint-step" in failed_ids(out))
+
+    rc, out = run_with(text + "\nseven named human-judgment moments\n")
+    record("loop-economy: a seventh card is rejected",
+           rc == 1 and "no-seventh-card" in failed_ids(out))
+
+    rc, out = run_with(text, os.path.join(tmp, "no-such-merge-dir"))
+    record("loop-economy: missing worked examples detected",
+           rc == 1 and "07-follow-up-accepted-risk" in failed_ids(out))
+
+    le.SKILL = os.path.join(tmp, "absent.md")
+    rc = quiet(le.main)
+    le.SKILL = real_skill
+    record("loop-economy: absent SKILL.md -> exit 2, not a pass", rc == 2, f"exit {rc}")
+
+
 def main() -> int:
     test_selection()
     test_parity()
+    test_loop_economy()
     test_examples()
     test_runners()
 

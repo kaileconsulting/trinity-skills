@@ -39,6 +39,8 @@ run "example fixtures vs. schemas" \
     python3 tools/check-examples.py
 run "shared-machinery parity" \
     python3 tools/check-parity.py
+run "loop economy (iterate-review only)" \
+    python3 tools/check-loop-economy.py
 run "provenance analytics recipe" \
     python3 tools/check-provenance-recipe.py
 run "scope classification (iterate-review §3)" \

@@ -54,7 +54,7 @@ Every folded finding records which lens raised it, so you can measure whether th
 
 ## Loop mode
 
-Both skills accept `--loop` (alias `--until-approve`), and every checkpoint offers `(L)oop from here`. Loop mode **automates `Continue` only — never `Converge`.** It auto-continues through REVISE passes and halts, handing back to you, on any of six guardrails:
+Both skills accept `--loop` (alias `--until-approve`), and every checkpoint offers `(L)oop from here`. Loop mode **automates `Continue` only — never `Converge`.** It auto-continues through REVISE passes and halts, handing back to you, on any of six guardrails (seven in `iterate-review`):
 
 - **APPROVE reached** — stops so you make the Converge call.
 - **Max-pass cap** — default 6, `--max-passes=N`, a fresh budget per activation. The hand-back groups recent findings by component (see [the simplification gate](#the-simplification-gate)).
@@ -62,6 +62,7 @@ Both skills accept `--loop` (alias `--until-approve`), and every checkpoint offe
 - **Non-convergence** — the merged HIGH+MEDIUM count fails to strictly decrease across two consecutive transitions. Same component grouping on the card.
 - **A fold needing human judgment** — an un-incorporated HIGH, or an open question only you can settle (see below).
 - **A simplification card** — one component has drawn HIGH/MEDIUM findings on three consecutive passes (see [the simplification gate](#the-simplification-gate)).
+- **A size note** (`iterate-review` only) — the pass reviewed more than 3,000 lines; the hand-back opens with a recommendation to split (see [loop economy](#loop-economy)).
 
 Every auto-continued pass still appends its HISTORICAL block, so the loop is unattended but not silent.
 
@@ -88,11 +89,21 @@ The stall guardrail counts findings, and that misses the most expensive failure:
 
 The rule came from a downstream repo's playbook, where it ended two long loops in 4 and 5 passes. Replayed against the history, it presents the card at pass 3 of a code review whose human made the same call at pass 3, and at pass 6 of a plan review that ground on to pass 10 before removing the mechanism. Both are worked examples under `examples/merge/`.
 
+## Loop economy
+
+Since 2.7.0 both skills carry a short playbook of moves for making a loop converge faster and cheaper. **They're recommendations, never rules:** each reaches you through a decision point that already exists, and nothing applies itself.
+
+- **Lens skip (both skills, guidance only).** Once a lens has approved on two consecutive passes, the editor may ask whether to leave it out for a pass or two (the existing `--lenses` flag). It asks first, checks before every narrowed pass that nothing in the lens's area has changed, and falls back to normal selection when unsure. Each checkpoint checks **coverage first**: after a pass that left a normally selected lens out, the recommendation is "Continue with normal selection" (naming the missing lens), never Converge. In 11 loops where a lens approved twice in a row, it never raised an incorporated HIGH/MEDIUM afterwards. Giant loops rarely qualify, though.
+- **Accepted risk with a follow-up (`iterate-review`).** "Fix it in a follow-up instead of growing this loop" is an ordinary accepted risk, `accepted-risk (AR-<n>, follow-up <ref>)`, under the same confirmation card and Converge gate. The disposition carries a drafted ticket (title, repro, scope `XS`/`S`) and a reference, and the card shows them. The skill never files the ticket; your project's own instructions or skills do. It's recommended for edge cases on long or large loops, never for trust boundaries, data loss, or anything a short, correct fix resolves now.
+- **Size note (`iterate-review`).** At the first checkpoint whose pass reviewed more than 3,000 lines, the hand-back opens with a recommendation to split into phases (Abort, then `/create-plan`). Across 357 review logs, loops whose first pass was 1–3k lines ran 6+ passes 14% of the time, against 24–28% above 3k.
+
+The thresholds are rules of thumb from one operator's history. The playbook is deliberately short: it gives a capable agent options and the experience behind them, and leaves the unforeseen cases to its judgment. See each `SKILL.md`'s "Loop economy" section.
+
 ## Review cost & diff exclusions
 
 Every lens gets the whole diff, and Codex re-sends it across its file-reading turns, so input volume is what a review spends against your ChatGPT usage limit. Reasoning effort barely registers (under 1% of tokens). Two things keep that cost down.
 
-**The reviewer model is pinned** (2.5.1; moved to `gpt-6.1-sol` in 2.6.1 and to `gpt-6.2-sol` in 2.6.2, verified on Codex 0.173.0). Both runners pass `-m gpt-6.2-sol` to every call instead of taking Codex's default, which a Codex release can change. When Codex 0.157.0 silently moved its default to `gpt-6-astra`, reviews started draining the shared 5-hour window at roughly 9× the rate. If quota behavior ever shifts suddenly, check which model your recent sessions ran: `grep -o '"model":"[^"]*"'` in the newest file under `~/.codex/sessions/`. The pin itself is one constant, `CODEX_MODEL` in `bin/runner_shared.py`.
+**The reviewer model is pinned** (2.5.1; moved to `gpt-6.1-sol` in 2.6.1 and to `gpt-6.2-sol` in 2.6.2, verified on Codex 0.173.0). Both runners pass `-m gpt-6.2-sol` to every call instead of taking Codex's default, which a Codex release can change. When Codex 0.157.0 silently moved its default to `gpt-6-astra`, reviews started draining the shared 5-hour window at roughly 9× the rate. Cost per pass grows with diff size: on large diffs a `gpt-6.2-sol` lens spends about 2.5× the tokens of a `gpt-6.1-sol` one (see the 2.6.2 correction in the CHANGELOG), which is part of why [loop economy](#loop-economy) exists. If quota behavior ever shifts suddenly, check which model your recent sessions ran: `grep -o '"model":"[^"]*"'` in the newest file under `~/.codex/sessions/`. The pin itself is one constant, `CODEX_MODEL` in `bin/runner_shared.py`.
 
 **Content the reviewer doesn't need leaves the diff, through the runner, and is always disclosed** (2.6.0). Review practice was already excluding it by hand, silently, with nothing to stop a production file going with it. Now:
 
@@ -273,6 +284,7 @@ Its output is the live count of what's covered — deliberately not restated her
 | `iterate-review/examples/selection/check-selection.py` | A **second implementation** of the deterministic selection rules, run against a set of golden diff fixtures. The rules claim any two implementations agree; until this existed there was one, and it was a language model reading prose. |
 | `tools/check-examples.py` | Every fixture validates against its skill's schema — and fixtures whose *names* make a claim have that claim verified. |
 | `tools/check-parity.py` | Every shared-machinery rule is present in **both** skills' per-pass loops (semantic parity, not byte-identity: prose may differ, rules may not); phrases that must be **absent** stay absent (a lifted rule's old wording, the sibling side of a deliberate asymmetry); and the designated shared runner files (`runner_shared.py`, `prune-state`) are **byte-identical** across both `bin/` directories, by content hash. |
+| `tools/check-loop-economy.py` | `iterate-review`'s skill-only loop-economy rules — accepted risk with a follow-up, the size note and its placement in step 14 — plus a few phrases that must stay absent and the presence of worked examples 07 and 08. (The lens-skip rules, shared by both skills, are in `check-parity.py`, including the coverage-first line, which must sit inside each checkpoint step before the Converge recommendation.) Both pin only the playbook's commitments, not its wording. |
 | `tools/check-cluster-streak.py` | The simplification gate's streak counting (`cluster_tracker.py`), boundary case by boundary case, including a real 11-pass review end to end — and that the threshold written into each SKILL.md matches the development constant. |
 | `tools/check-provenance-recipe.py` | The shared `jq` analytics recipe reproduces its tallies from sample state files, reading schema 1 and 2 side by side, including the simplification-card measures. |
 | `tools/check-runners.py` | The iterate-review runner scripts' promised behavior: byte-deterministic composition, strict diff sectioning and every exclusion rule (each refusal, the crossing-rename keep, the disclosure format, scenario 06 run byte for byte), exit contracts, lock lifecycle, pass-log resolution, prune safety — against a copied install with a fake `codex`. |

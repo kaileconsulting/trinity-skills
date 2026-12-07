@@ -1,5 +1,54 @@
 # Changelog
 
+## 2.7.0 — 2026-12-07 — loop economy playbook
+
+Three moves for making review loops converge faster and cheaper, written
+into the skills as **recommendations the editor makes to you, never rules
+that apply themselves**. Each one reaches you through a decision point that
+already exists. There are no runner changes, no new card types and no
+schema bump. Plan: `docs/archive/loop-economy-playbook-2026-12-04.md`.
+
+- **Lens skip (both skills), guidance only.** Once a lens has approved on
+  two consecutive passes, the editor may suggest leaving it out for a pass
+  or two using the existing `--lenses` flag: ask first and get a clear yes,
+  check before every narrowed pass that nothing in the lens's area has
+  changed (when unsure, use normal selection), and run a normal-selection
+  pass before recommending Converge. Each checkpoint also checks
+  **coverage first**: after a pass that left out a normally selected lens,
+  the recommendation is "Continue with normal selection", naming the lens.
+- **Accepted risk with a follow-up (iterate-review).** Deferring a finding
+  to a follow-up ticket *is* an ordinary accepted risk,
+  `accepted-risk (AR-<n>, follow-up <ref>)`, under the same lifecycle,
+  confirmation card and Converge gate. The disposition carries a drafted
+  ticket (title, repro, scope `XS`/`S`) and a reference, and the existing
+  card shows them. The skill never files tickets; the project's own
+  instructions or skills do.
+- **Size note (iterate-review).** The first time a pass reviews more than
+  3,000 lines, the checkpoint hand-back opens with a note recommending a
+  split into phases (Abort, then `/create-plan`). It's given once per
+  review, and loop mode hands back so the human sees it. Evidence: across
+  357 review logs, loops whose pass-1 diff was 1–3k lines ran 6+ passes 14%
+  of the time; at 3–5k it was 28%, and at 5k+ 24%.
+
+Also: Continue now recaptures the scoped diff before every pass. Checks: a
+few parity rules (one scoped to each skill's checkpoint step),
+`tools/check-loop-economy.py` for the iterate-review-only commitments, and
+worked examples `examples/merge/07-…` and `08-…`.
+
+**Review, and a trim.** Phase 0's iterate-review ran 19 passes and was
+converged by the owner's override over a REVISE. The review found real
+problems early (notably that a checkpoint could recommend Converge right
+after a narrowed pass). After that, the editor folded nearly every finding
+and added rules for crash windows and rare coincidences, until the playbook
+was about four times the length of its ideas. Before merge it was cut back
+to guidance: options and the experience behind them, for an agent trusted
+to handle the cases nobody listed. The four accepted risks confirmed during
+the review (AR-1 to AR-4) concerned rules the trim removed or behavior that
+predates this release. One further review pass on the trimmed text, told
+that edge-case rules were out of scope, returned nine small fixes
+(contradictions and stale leftovers from the trim), all folded. Log:
+`docs/archive/code-review-branch-kyle-loop-economy-impl.md`.
+
 ## 2.6.2 — 2026-12-03 — reviewer model moved to gpt-6.2-sol
 
 Both runners now pass `-m gpt-6.2-sol` (`CODEX_MODEL` in
@@ -34,6 +83,14 @@ through a reload. Both missed the "Matched" vs "Updated" label.
 `used_percent` is whole points; the token counts are the steadier signal.
 Watch the next real passes for misses that need context outside the diff,
 since 6.2 did not read beyond it here.
+
+**Correction (2026-12-04): large diffs cost more.** "About 1 point" above
+held for that one 5,497-line pass. Across the sessions of 2026-12-03, on
+large diffs (first call 120–250k tokens) a `gpt-6.2-sol` lens spent a median
+1.47 M tokens over 7 tool calls, against 591 k tokens over 3 calls on
+`gpt-6.1-sol`: about 2.5× the tokens per large-diff lens. Window cost per
+token is about equal, so cost scales with how much each pass explores and
+how many passes and lenses run. Don't read "~1 point per pass" as general.
 
 ## 2.6.1 — 2026-11-10 — reviewer model moved to gpt-6.1-sol
 

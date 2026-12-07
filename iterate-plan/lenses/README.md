@@ -12,7 +12,8 @@ id: <slug>                       # unique lens id, also its attribution tag
 skill: iterate-plan              # owning skill
 role: <one-line role title>      # replaces the ROLE line in the shared contract
 selection:
-  always: true|false             # true = runs on every pass
+  always: true|false             # true = selected on every pass (a human-agreed
+                                  #   lens skip can leave it out; see SKILL.md Loop economy)
   requires_sections: [ ... ]     # iterate-plan: sections that feed this lens.
                                   #   If absent from the plan, the lens still runs
                                   #   with degraded context and MUST flag the gap
