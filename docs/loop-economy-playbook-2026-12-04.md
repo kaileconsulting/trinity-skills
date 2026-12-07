@@ -99,7 +99,7 @@ It cites the evidence (11 loops, no later incorporated HIGH/MEDIUM from a twice-
 - No runner file changes in this release.
 
 **Iterate-review:** YES (rationale: the follow-up form of accepted-risk and the size advisory change iterate-review's dispositions and checkpoint, next to the convergence trust boundary)
-**Status:** reviewed — iterate-review converged by human override at pass 19 (2026-12-06; AR-1–4 confirmed; log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`)
+**Status:** reviewed — iterate-review converged by human override at pass 19 (2026-12-06; AR-1–4 confirmed; log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`). **Trimmed 2026-12-07 before merge**, at the owner's direction: the review had grown the playbook to about four times its ideas with edge-case and crash-recovery rules, so it was cut back to short guidance. The trim removed the split-intent line, the late-reference record forms, the plain-text/code-span field rules, the size note's stall-card wording and the Converge freshness clause, and restored the original Converge conditions with one coverage-first line added. Acceptance bullets below that name those details describe the pre-trim text.
 
 ### Phase 1 — Closeout: CHANGELOG (incl. 2.6.2 correction), README, doc sweep (~1h)
 **Deliverables:**

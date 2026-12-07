@@ -10,42 +10,41 @@ schema bump. Plan: `docs/loop-economy-playbook-2026-12-04.md`.
 
 - **Lens skip (both skills), guidance only.** Once a lens has approved on
   two consecutive passes, the editor may suggest leaving it out for a pass
-  or two using the existing `--lenses` flag, under four principles: ask
-  first and get a clear yes; before every narrowed pass, check whether
-  anything the lens would receive has changed in its area (if unsure, use
-  normal selection); run a normal-selection pass before recommending
-  Converge. Each checkpoint now applies one ordered rule: **coverage
-  first** (a pass that left out a normally selected lens, or whose coverage
-  can't be established, gets "Continue with normal selection" and names the
-  missing lenses), then the Converge conditions, then Continue. Skips are
-  suggested only at a hand-back where coverage was full, and never by
-  pausing a loop.
+  or two using the existing `--lenses` flag: ask first and get a clear yes,
+  check before every narrowed pass that nothing in the lens's area has
+  changed (when unsure, use normal selection), and run a normal-selection
+  pass before recommending Converge. Each checkpoint also checks
+  **coverage first**: after a pass that left out a normally selected lens,
+  the recommendation is "Continue with normal selection", naming the lens.
 - **Accepted risk with a follow-up (iterate-review).** Deferring a finding
   to a follow-up ticket *is* an ordinary accepted risk,
   `accepted-risk (AR-<n>, follow-up <ref>)`, under the same lifecycle,
-  confirmation card and Converge gate. The disposition also carries a
-  drafted ticket (title, repro, scope `XS`/`S`) and a reference, in plain
-  text shown in code spans, and the existing card shows them. The skill
-  never files tickets; the project's own instructions or skills do.
-- **Size note (iterate-review).** At the first checkpoint whose own pass
-  reviewed more than 3,000 lines, the hand-back opens with a note
-  recommending a split into phases (Abort, then `/create-plan`). It appears
-  at most once per review and halts loop mode. Evidence: across 357 review
-  logs, loops whose pass-1 diff was 1–3k lines ran 6+ passes 14% of the
-  time; at 3–5k it was 28%, and at 5k+ 24%.
+  confirmation card and Converge gate. The disposition carries a drafted
+  ticket (title, repro, scope `XS`/`S`) and a reference, and the existing
+  card shows them. The skill never files tickets; the project's own
+  instructions or skills do.
+- **Size note (iterate-review).** The first time a pass reviews more than
+  3,000 lines, the checkpoint hand-back opens with a note recommending a
+  split into phases (Abort, then `/create-plan`). It's given once per
+  review, and loop mode hands back so the human sees it. Evidence: across
+  357 review logs, loops whose pass-1 diff was 1–3k lines ran 6+ passes 14%
+  of the time; at 3–5k it was 28%, and at 5k+ 24%.
 
-Also from the Phase 0 review: Converge is recommended only when everything
-the runner used for the pass is unchanged since capture and nothing this
-skill defines as Converge-blocking is open; Continue recaptures the scoped
-diff before every pass. Checks: new parity rules (including two scoped to
-each skill's checkpoint step), `tools/check-loop-economy.py` for the
-iterate-review-only rules, and worked examples `examples/merge/07-…` and
-`08-…`.
+Also: Continue now recaptures the scoped diff before every pass. Checks: a
+few parity rules (one scoped to each skill's checkpoint step),
+`tools/check-loop-economy.py` for the iterate-review-only commitments, and
+worked examples `examples/merge/07-…` and `08-…`.
 
-**Review.** Phase 0's iterate-review ran 19 passes and was converged by the
-owner's override over a REVISE, with four accepted risks confirmed (AR-1 to AR-4).
-Most of the length came from the editor folding nearly every finding,
-including ones about behavior that predates the change. Log:
+**Review, and a trim.** Phase 0's iterate-review ran 19 passes and was
+converged by the owner's override over a REVISE. The review found real
+problems early (notably that a checkpoint could recommend Converge right
+after a narrowed pass). After that, the editor folded nearly every finding
+and added rules for crash windows and rare coincidences, until the playbook
+was about four times the length of its ideas. Before merge it was cut back
+to guidance: options and the experience behind them, for an agent trusted
+to handle the cases nobody listed. The four accepted risks confirmed during
+the review (AR-1 to AR-4) concerned rules the trim removed or behavior that
+predates this release. Log:
 `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`.
 
 ## 2.6.2 — 2026-12-03 — reviewer model moved to gpt-6.2-sol

@@ -236,49 +236,20 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
     ("component-threshold-literal", "the threshold is a literal in each SKILL.md",
      [r"the cluster threshold, \d+,"]),
     # --- loop economy (2.7.0): lens skip is guidance only, in both skills ----
-    # The four principles of docs/loop-economy-playbook-2026-12-04.md §1. The
-    # other two moves (follow-up accepted risk, size note) are iterate-review
-    # only; tools/check-loop-economy.py pins them, and FORBIDDEN below keeps
-    # them out of iterate-plan.
+    # Few on purpose: the playbook is guidance, so only its commitments are
+    # pinned. iterate-review's two extra moves are in check-loop-economy.py.
     ("economy-playbook-section", "a Loop economy playbook section the checkpoint points to",
      [r"## loop economy - moves the editor may recommend",
       r"\(#loop-economy--moves-the-editor-may-recommend\)",
-      r"recommendations, never rules: nothing here auto-applies"]),
+      r"(they are recommendations, never rules|it is a recommendation, never a rule)"]),
     ("economy-lens-skip-p1", "lens skip: only after two consecutive approvals",
      [r"only after that lens has approved on two consecutive passes in which it ran"]),
     ("economy-lens-skip-p2", "lens skip: ask first, get a clear yes",
      [r"ask the human first and get a clear yes\. never skip on your own, and silence isn't a yes"]),
-    ("economy-lens-skip-p3", "lens skip: check changes since last approval before every narrowed pass",
-     [r"before every narrowed pass, look at what has changed since that lens last approved",
-      # the fallback must stay tied to BOTH of its triggers, and the
-      # empty-remainder fallback is checked on its own (pass-1 finding 6)
-      r"if any change touches that lens's area, or you can't tell what changed or what normal selection would pick, run normal selection instead",
-      r"normal selection for the upcoming pass minus only the agreed lens; if that leaves nothing, run normal selection"]),
+    ("economy-lens-skip-p3", "lens skip: check what changed; when unsure, normal selection",
+     [r"before every narrowed pass, look at what has changed since that lens last approved\. if any change touches that lens's area, or you can't tell, run normal selection instead"]),
     ("economy-lens-skip-p4", "lens skip: a normal-selection pass before recommending Converge",
      [r"run a normal-selection pass before you recommend converge\. the human's checkpoint choices are unchanged"]),
-    ("economy-coverage-first", "the checkpoint's ordered rule checks lens coverage before Converge",
-     [r"one ordered rule, evaluated top to bottom",
-      # iterate-review adds a "(step 9: original diff ...)" aside after "input"
-      r"coverage first\. if the pass under decision did not run every lens normal selection picks for its input( \([^)]*\))? - any lens left out, whatever the reason - or you can't establish that it did, recommend continue with normal selection",
-      r"otherwise recommend converge when aggregate"]),
-    ("economy-skip-suggestion-condition", "one condition for suggesting a skip: a hand-back where coverage-first didn't fire",
-     [r"suggest a skip only at a checkpoint that hands back to the human and where the ordered rule's coverage branch \(rule 1\) did not fire",
-      r"never after a narrowed pass, never when coverage can't be established, and never by pausing an auto-continuing loop pass",
-      r"the human may still ask for a skip at any hand-back - principles 2 and 3 apply as always"]),
-    ("economy-name-missing-lenses", "coverage-first names the lenses that didn't run",
-     [r"names the normally selected lenses that didn't run, or says full coverage couldn't be established, together with the recommendation to restore normal selection",
-      r"before any card"]),
-    ("checkpoint-converge-catch-all", "the Converge branch: APPROVE covers current content, nothing Converge-blocking open",
-     [r"covers the current content - everything the runner used for this pass \(the (captured diff before exclusions|plan)",
-      r"and every input composed with it",
-      r"is unchanged since capture, ignoring only the editor's own pass-log writes for this pass",
-      r"if you can't establish that, it isn't - the editor has no further changes pending",
-      r"nothing this skill defines as converge-blocking is open",
-      r"a deferred or unanswered needs_human question"]),
-    ("economy-lens-skip-any-input", "principle 3 compares anything the lens would receive",
-     [r"changed since that lens last approved in anything it would receive"]),
-    ("economy-lens-skip-unenforced", "lens skip is unenforced and untracked",
-     [r"unenforced and untracked"]),
 
     # --- simplification card (simplification gate Phase 1, §3/§4) ---------
     ("card-sixth-moment", "the simplification card is the sixth named human-judgment moment",
@@ -419,10 +390,9 @@ CHECKPOINT_BOUNDS: dict[str, tuple[str, str]] = {
     "iterate-plan": (r"10\. checkpoint - continue / converge / abort / \(l\)oop", r"## on converge - sonnet-handoff"),
 }
 CHECKPOINT_RULES: list[tuple[str, str, list[str]]] = [
-    ("checkpoint-coverage-first", "the coverage-first rule sits in the checkpoint step, before the Converge branch",
-     # matched IN ORDER: coverage must come before the Converge branch
-     [r"one ordered rule, evaluated top to bottom",
-      r"coverage first\. if the pass under decision did not run every lens normal selection picks for its input",
+    ("checkpoint-coverage-first", "coverage-first sits in the checkpoint step, before the Converge recommendation",
+     # matched IN ORDER: coverage must come before the Converge bullet
+     [r"coverage first\. if this pass left out a lens that normal selection would have picked, or you can't tell, recommend continue with normal selection and name the missing lens",
       r"otherwise recommend converge when aggregate"]),
 ]
 

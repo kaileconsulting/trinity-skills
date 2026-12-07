@@ -1131,49 +1131,21 @@ performed by the runner, deterministically.
     *required* before Converge can succeed; deferring is a legitimate
     outcome that leaves the item queued for the next checkpoint.
 
-    One ordered rule, evaluated top to bottom:
-    1. **Coverage first.** If the pass under decision did **not** run every
-       lens normal selection picks for its input — any lens left out,
-       whatever the reason — **or you can't establish that it did**,
-       recommend **Continue with normal selection**, whatever the verdict.
-       (A recommendation, not a gate: the human's choices are unchanged.
-       This is how the lens-skip guidance's principle 4 reaches the
-       checkpoint.) When this fires, the hand-back **names the normally
-       selected lenses that didn't run**, or says full coverage couldn't be
-       established, together with the recommendation to restore normal
-       selection — **before any card**, so no decision can advance the loop
-       before it's shown.
-    2. Otherwise recommend **Converge** when aggregate `verdict ==
-       APPROVE` **covers the current content** — **everything the runner
-       used for this pass** (the plan and every input composed with it:
-       register, staged note) is unchanged since capture, ignoring only the
-       editor's own pass-log writes for this pass (the pass log lives in
-       the plan file, so a clean APPROVE whose only change is this pass's
-       own block still covers the current content); if you can't establish
-       that, it isn't — the editor has no further changes pending, no lens is
-       `FAILED`, and **nothing
-       this skill defines as Converge-blocking is open**: for example an
-       `AR-<n>` in `proposed` or `reopened` (step 8's accounting table), a
-       `register-match` invalidated without a fresh disposition, a deferred
-       or unanswered `needs_human` question, or a `(pending)` card. The
-       blockers stay defined where they live; this rule doesn't re-list
-       them exhaustively. One full-coverage APPROVE meeting this is
-       enough.
-    3. Otherwise recommend **Continue**. Never auto-decide convergence.
+    - **Coverage first.** If this pass left out a lens that normal selection
+      would have picked, or you can't tell, recommend **Continue with normal
+      selection** and name the missing lens, whatever the verdict. This is a
+      recommendation, not a gate.
+    - Otherwise recommend **Converge** when aggregate `verdict == APPROVE`,
+      no lens is `FAILED`, the editor has no further changes pending, and
+      **no `AR-<n>` remains in `proposed` or `reopened` state** (step 8's
+      accounting table). One APPROVE + no-further-changes + no open
+      accepted-risk item is enough.
+    - Recommend **Continue** otherwise. Never auto-decide convergence.
 
-    **Loop economy.** At each checkpoint, consider the playbook's one move
-    for plan review — lens-skip guidance — and suggest it when it applies,
-    with its reasons not to. **Suggest a skip only at a checkpoint that
-    hands back to the human and where the ordered rule's coverage branch
-    (rule 1) did not fire** — so never after a narrowed pass, never when
-    coverage can't be established, and never by pausing an auto-continuing
-    loop pass. The human may still ask for a skip at any hand-back —
-    principles 2 and 3 apply as always (a clear yes, and the changes
-    check). An unattended loop pass runs normal selection unless a skip the
-    human already agreed to still covers it and principle 3's check
-    passes. See [Loop economy — moves the editor may
-    recommend](#loop-economy--moves-the-editor-may-recommend). It never
-    auto-applies.
+    **Loop economy.** The checkpoint is where the playbook's one move for
+    plan review, lens skip, is offered when it fits: see
+    [Loop economy](#loop-economy--moves-the-editor-may-recommend).
+    It never auto-applies.
 
     **Loop mode (opt-in).** If invoked with `--loop` / `--until-approve`, or if
     the user picks **(L)oop from here** at this checkpoint, auto-continue
@@ -1435,42 +1407,27 @@ for standalone `run-lens` output. Pruned at Converge (step 15) unless
 
 ## Loop economy — moves the editor may recommend
 
-Moves that make loops converge faster and cheaper, drawn from six months of
-runs (`~/.codex/sessions` and pass logs, 2026-12-04). **They are
-recommendations, never rules: nothing here auto-applies.** Step 10's
-checkpoint points here. Plan review has **one** move, lens skip.
-`iterate-review`'s playbook also carries two code-review-only moves (an
-accepted risk with a follow-up, and a size note at the checkpoint); neither
-applies here — deferring a plan finding means moving it to Out of scope or a
-follow-up plan, which changes what the plan commits to, and a plan has no
-diff size to split.
+A move that has made loops converge faster and cheaper, learned from six
+months of runs. **It is a recommendation, never a rule.** Nothing here
+applies itself, and you should judge whether it fits the review in front of
+you. (`iterate-review`'s playbook has two more moves that only apply to code
+review.)
 
-**Lens skip — guidance only.** You may suggest letting a settled lens sit
-out a pass or two (the existing `--lenses` flag), under four principles:
+**Lens skip.** A lens that keeps approving is probably done. You may suggest
+letting it sit out a pass or two with the existing `--lenses` flag:
 1. Only after that lens has approved on two consecutive passes in which it
    ran.
 2. Ask the human first and get a clear yes. Never skip on your own, and
    silence isn't a yes.
-3. Before **every** narrowed pass, look at what has **changed since that
-   lens last approved** in **anything it would receive** — not just the
-   plan, but everything the runner sends it. If
-   any change touches that lens's area, or you can't tell what changed or
-   what normal selection would pick, run normal selection instead.
-   Otherwise `--lenses` is normal selection for the upcoming pass minus
-   only the agreed lens; if that leaves nothing, run normal selection.
+3. Before every narrowed pass, look at what has changed since that lens
+   last approved. If any change touches that lens's area, or you can't
+   tell, run normal selection instead.
 4. Run a normal-selection pass before you recommend Converge. The human's
-   checkpoint choices are unchanged. (Step 10's ordered rule checks
-   coverage first.)
+   checkpoint choices are unchanged.
 
-*Evidence:* in 11 loops where a lens approved twice in a row, that lens
-never raised an incorporated HIGH/MEDIUM afterwards. *Limit:* on giant
-loops no lens ever approved twice, so this helps ordinary loops finish, not
-giant ones. *When not to suggest it:* the lens hasn't approved twice
-running, or work still pending touches its area (principles 1 and 3). This
-is **unenforced and untracked** — no runner flag, card, gate or state; an
-agent that ignores it behaves exactly as today, since `--lenses` already
-exists. (A lens-skip mechanism was designed and dropped; see
-`docs/loop-economy-playbook-2026-12-04.md`, pass 10.)
+*Why:* in 11 loops where a lens approved twice in a row, it never raised an
+incorporated HIGH/MEDIUM afterwards. It helps ordinary loops finish; on
+giant loops no lens approves twice.
 
 ## Pointers
 
@@ -1533,9 +1490,8 @@ exists. (A lens-skip mechanism was designed and dropped; see
   passes without prompting, but it is *not silent* — every pass appends its
   HISTORICAL block, and the loop always halts and returns to the human at
   APPROVE or any guardrail (step 10). Loop mode automates `Continue` only.
-- Skill never decides convergence. Suggests it only when step 10's
-  ordered rule reaches Converge (every condition there, in full); human
-  always confirms. **Loop mode never
+- Skill never decides convergence. Suggests when verdict=APPROVE +
+  the editor reports no further changes; human always confirms. **Loop mode never
   auto-converges** — it stops at APPROVE and presents the Converge decision.
 - Fan-out is one Codex call per selected lens; the editor merges (semantic dedupe,
   worst-of verdict, lens attribution). A selected lens that fails after one

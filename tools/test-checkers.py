@@ -371,56 +371,30 @@ def test_parity() -> None:
     record("parity: absent-from-both distinguished from a gap",
            rc == 1 and "MISSING FROM BOTH" in out and "PARITY GAP" not in out)
 
-    # Pass-1 finding 6: weakening principle 3's fallback conditions in one
-    # skill (keeping the bare "run normal selection instead") must be a gap.
-    cp.load = stripper("iterate-plan", "if any change touches that lens's area, or you can't tell what changed or what normal selection would pick, ")
+    # Loop economy: weakening principle 3's fallback in one skill (keeping the
+    # bare "run normal selection instead") must be a gap.
+    cp.load = stripper("iterate-plan", "if any change touches that lens's area, or you can't tell, ")
     rc, out = loud(cp.main, [])
     cp.load = real_load
     record("parity: weakened lens-skip fallback conditions -> gap",
            rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
 
-    cp.load = stripper("iterate-review", "; if that leaves nothing, run normal selection")
-    rc, out = loud(cp.main, [])
-    cp.load = real_load
-    record("parity: dropped empty-remainder fallback -> gap",
-           rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
-
-    # Pass-4 finding 3: the intact coverage-first rule moved out of
-    # iterate-plan's checkpoint step must fail on placement.
-    def mover(skill_name):
-        def _load(skill):
-            norm, lines = real_load(skill)
-            if skill == skill_name:
-                # move the whole ordered rule, intact, to after the step
-                i = norm.index("one ordered rule, evaluated top to bottom:")
-                j = norm.index("never auto-decide convergence.", i) + len("never auto-decide convergence.")
-                rule = norm[i:j]
-                norm = norm[:i] + norm[j:] + " ## appendix " + rule
-            return norm, lines
-        return _load
-    cp.load = mover("iterate-plan")
-    rc, out = loud(cp.main, [])
-    cp.load = real_load
-    record("parity: coverage-first rule moved out of the plan checkpoint -> gap",
-           rc == 1 and re.search(r"PARITY GAP\s+checkpoint-coverage-first", out) is not None
-           and "not inside iterate-plan's checkpoint step" in out)
-
-    # Pass-6 finding 6: swapping the coverage and Converge branches (wording
-    # intact) in iterate-plan's checkpoint must fail on order.
+    # The coverage-first bullet must sit inside the checkpoint step, before
+    # the Converge bullet: swap the two (wording intact) and expect a gap.
     def swapper(skill_name):
         def _load(skill):
             norm, lines = real_load(skill)
             if skill == skill_name:
-                i = norm.index("1. coverage first.")
-                j = norm.index("2. otherwise recommend converge")
-                k = norm.index("3. otherwise recommend continue")
+                i = norm.index("- coverage first.")
+                j = norm.index("- otherwise recommend converge")
+                k = norm.index("- recommend continue otherwise")
                 norm = norm[:i] + norm[j:k] + norm[i:j] + norm[k:]
             return norm, lines
         return _load
     cp.load = swapper("iterate-plan")
     rc, out = loud(cp.main, [])
     cp.load = real_load
-    record("parity: Converge branch before coverage in the plan checkpoint -> gap",
+    record("parity: Converge bullet before coverage in the plan checkpoint -> gap",
            rc == 1 and re.search(r"PARITY GAP\s+checkpoint-coverage-first", out) is not None)
 
     cp.RULES = [("bogus", "d", [r"one codex call per selected lens",
@@ -671,14 +645,14 @@ def _loop_economy_cases(le, text, tmp, real_skill, real_merge) -> None:
     record("loop-economy: dropped never-files rule detected",
            rc == 1 and "followup-never-files" in failed_ids(out))
 
-    rc, out = run_with(text.replace("first line of the checkpoint hand-back",
-                                    "last line of the checkpoint hand-back"))
-    record("loop-economy: size note moved off the first line detected",
-           rc == 1 and "size-first-line" in failed_ids(out))
+    rc, out = run_with(text.replace("the first time a pass reviews more than 3,000 lines",
+                                    "whenever a pass reviews at least 3,000 lines"))
+    record("loop-economy: changed size threshold wording detected",
+           rc == 1 and "size-when" in failed_ids(out))
 
-    # Pass-2 finding 7: the size-note rule moved out of step 14 (wording
-    # intact) must fail on placement, not pass on presence.
-    para_start = text.index("    **Size note first, when due.**")
+    # The size-note rule moved out of step 14 (wording intact) must fail on
+    # placement, not pass on presence.
+    para_start = text.index("    **Size note.** When this pass reviewed")
     para_end = text.index("\n\n", para_start) + 2
     para = text[para_start:para_end]
     moved = text[:para_start] + text[para_end:]
@@ -688,11 +662,9 @@ def _loop_economy_cases(le, text, tmp, real_skill, real_merge) -> None:
     record("loop-economy: size-note rule relocated out of step 14 detected",
            rc == 1 and "size-checkpoint-step" in failed_ids(out))
 
-    # Pass-3 finding 7: keep the guardrail heading, reverse its action.
-    reversed_action = text.replace(
-        "this checkpoint carries the size note (above) → stop and hand back",
-        "this checkpoint carries the size note (above) → continue automatically and hand back later", 1)
-    rc, out = run_with(reversed_action)
+    rc, out = run_with(text.replace(
+        "this checkpoint carries the size note → stop and hand back",
+        "this checkpoint carries the size note → continue automatically", 1))
     record("loop-economy: size-note guardrail that auto-continues detected",
            rc == 1 and "size-checkpoint-step" in failed_ids(out))
 
