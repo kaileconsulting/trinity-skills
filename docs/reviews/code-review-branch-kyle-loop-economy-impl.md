@@ -696,3 +696,45 @@ Recommendation (per step 14's rule): Continue — verdict REVISE, and pass 19's 
 ### Diff snapshot reference
 
 Diff captured at 2026-12-06 16:33; head SHA `ee74fbe`.
+
+## Pass 20 — 2026-12-07 07:55 [HISTORICAL]
+
+**Scope:** branch (excluded: governing-plan `docs/loop-economy-playbook-2026-12-04.md` 919 lines; pass-log `docs/reviews/code-review-branch-kyle-loop-economy-impl.md` 699 lines) · **Diff size:** 2660 lines · **Scope class:** production · **Verdict:** REVISE (worst-of) · **Posture:** used docs/loop-economy-playbook-2026-12-04.md · **Lenses:** senior-dev, security, qa
+
+A single `--once` verification pass after convergence, on the pre-merge trim (`37d31b5`): the playbook was cut back to short guidance at the owner's direction, removing the edge-case rules passes 3–19 added. The intent told the reviewer that edge-case rules are out of scope by design. Bar for folding, set before reading the findings: a contradiction between passages, a reference to something removed, a stale check or example, or guidance that misleads in an ordinary situation; anything else is disputed.
+
+### Findings
+
+1. **The plan skill's Hard rules still recommend Converge after a narrowed APPROVE** — HIGH · lens: senior-dev, security: step 10's coverage-first line says Continue with normal selection, while iterate-plan's Hard rules say to suggest convergence on APPROVE with no further changes; iterate-review's Hard rules already defer to the checkpoint.
+   → Editor: incorporated — iterate-plan's Hard rule now defers to step 10's Converge recommendation, as iterate-review's does. A contradiction the trim introduced when it restored the old wording [introduced_by_pass: 19] [component: checkpoint-converge-conditions]
+2. **The Converge recommendation omits blockers the skills define elsewhere** — HIGH · lens: senior-dev: both Converge bullets can recommend Converge while a deferred `needs_human` question is open, and iterate-plan's also omits an invalidated register match; the card contracts make both Converge-blocking.
+   → Editor: incorporated — both Converge bullets gain one clause: nothing else this skill says blocks Converge is open (a deferred `needs_human` question; in iterate-plan also an invalidated register match); iterate-plan's "is enough" sentence is gone. The gap predates this release; folded at the owner's choice because the fix is a clause, not a list [introduced_by_pass: null] [component: checkpoint-converge-conditions]
+3. **An agreed skip can omit a second lens without consent** — HIGH · lens: security, qa: the trimmed principle 3 no longer says how to build the `--lenses` list; reusing the previous list minus the agreed lens also drops a lens that normal selection newly picks for the upcoming pass.
+   → Editor: incorporated — principle 3 in both skills again says the narrowed list is normal selection for the upcoming pass minus only the agreed lens, never last pass's list reused. The trim had cut a sentence from the plan's own principle; parity pins it [introduced_by_pass: 19] [component: lens-skip-guidance]
+4. **The size-note example recommends both Abort and Continue** — MEDIUM · lens: senior-dev, qa: scenario 08 Case A's note recommends splitting, then the summary line says "Recommendation: Continue."
+   → Editor: incorporated — the playbook says the summary's recommendation agrees with the note (split, otherwise the ordinary recommendation); scenario 08's summary line and wrong-result table updated [introduced_by_pass: 19] [component: size-note-recommendation]
+5. **The parity check still looks for retired size-note wording** — MEDIUM · lens: senior-dev, qa: the forbidden patterns that keep the size note out of iterate-plan match pre-trim phrases (`size note first, when due`, `split intent:`); copying the current note and halt into iterate-plan passes.
+   → Editor: incorporated — the forbidden patterns now match the current size-note text; a new self-test copies it into iterate-plan and expects PRESENT [introduced_by_pass: 19] [component: lens-skip-parity-check]
+
+### Code corrections applied
+
+- iterate-review/SKILL.md:192 (senior-dev, security) — "senior-dev always runs" beside a human-agreed skip that can omit it → now "`senior-dev` is always selected"
+- iterate-review/SKILL.md:656 and iterate-plan/SKILL.md:1134 (senior-dev) — coverage-first requires naming the missing lens even when it can't be established → "name the missing lens when you know it" in both skills
+- iterate-review/examples/merge/07-follow-up-accepted-risk/expected-merge.md:59–65 (all three) — the sample card omits the free-form Discuss path and the drafted repro → both added to the sample card
+- docs/loop-economy-playbook-2026-12-04.md.handoff-prompt.md:10 (qa) — the handoff still presents Phase 0 as current work → a "Historical" note at the top points to the plan
+
+### New questions Codex raised
+
+(none)
+
+### Outcome
+
+`--once`: no checkpoint. All five findings and four corrections met the bar and were folded with the owner's approval ("Fix all nine"); none asked for an edge-case rule, and none was disputed. No further pass is planned; the fixes are a line or a clause each.
+
+### Lens run summary
+
+- senior-dev: REVISE · security: REVISE · qa: REVISE
+
+### Diff snapshot reference
+
+Diff captured at 2026-12-07 07:53; head SHA `37d31b5`.

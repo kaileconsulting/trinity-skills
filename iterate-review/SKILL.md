@@ -189,7 +189,7 @@ Each pass selects the applicable **persona lenses** (see `lenses/` — `senior-d
 
      **If nothing resolved on either axis, the intent file is byte-identical to what it would have been before this feature existed** — zero posture-specific bytes, so repos that haven't adopted posture at all see no change. This keeps posture composition entirely editor-side: `bin/review_runner.py`'s `compose_input()` and its `=== INTENT === / === DIFF === / === PRIOR PASSES ===` structure are untouched — the `RISK POSTURE` block lives inside the intent text the runner already treats as opaque content.
 
-   **Lens selection is deterministic and performed by `run-pass`** — the single implementation of the `lenses/README.md` rules (Matching semantics) is `bin/selection_engine.py`, golden-pinned by `examples/selection/`. `senior-dev` always runs; `security` / `qa` run when their `path_globs` / `content_regexes` / `non_trivial_without_tests` match; ambiguity biases toward inclusion. Pass `--lenses <ids>` only to deliberately force a set (e.g. retrying one lens, or a lens skip the human agreed to under the [Loop economy](#loop-economy--moves-the-editor-may-recommend) guidance). Composition is likewise the runner's: shared `reviewer-prompt.md` + the lens's ROLE/FOCUS fragment + its `matched_context` framing + `=== INTENT ===` / `=== DIFF ===` / `=== PRIOR PASSES ===`, assembled **byte-deterministically** (goldens in `examples/composition/`; composed inputs land in the state dir as `pass-N.<lensid>.input.txt`). The runner reads the pass log itself for the PRIOR PASSES block.
+   **Lens selection is deterministic and performed by `run-pass`** — the single implementation of the `lenses/README.md` rules (Matching semantics) is `bin/selection_engine.py`, golden-pinned by `examples/selection/`. `senior-dev` is always selected; `security` / `qa` are selected when their `path_globs` / `content_regexes` / `non_trivial_without_tests` match; ambiguity biases toward inclusion. Pass `--lenses <ids>` only to deliberately force a set (e.g. retrying one lens, or a lens skip the human agreed to under the [Loop economy](#loop-economy--moves-the-editor-may-recommend) guidance). Composition is likewise the runner's: shared `reviewer-prompt.md` + the lens's ROLE/FOCUS fragment + its `matched_context` framing + `=== INTENT ===` / `=== DIFF ===` / `=== PRIOR PASSES ===`, assembled **byte-deterministically** (goldens in `examples/composition/`; composed inputs land in the state dir as `pass-N.<lensid>.input.txt`). The runner reads the pass log itself for the PRIOR PASSES block.
 
 10. **Fan out — one `run-pass` invocation.** The runner makes **one Codex call per selected lens, concurrently** (all lens futures awaited; one lens failing never cancels its siblings), each writing `$STATE_DIR/pass-$PASS_N.<lensid>.response.json` with the exact sandbox flags (`codex -a never exec -m gpt-6.2-sol -s read-only --skip-git-repo-check --output-schema … --json --output-last-message … -`), then publishes `pass-$PASS_N.summary.json` last:
 
@@ -653,8 +653,8 @@ Each pass selects the applicable **persona lenses** (see `lenses/` — `senior-d
 
     **Batched accepted-risk confirmation, before the Continue/Converge/Abort choice.** Surface every `AR-<n>` currently in `proposed` state as a decision card (per the accepted-risk confirmation outcome mapping in step 12) — this happens at **every** checkpoint where a proposed item exists, not only at Converge, but confirmation is only *required* before Converge can succeed; deferring is a legitimate outcome that leaves the item queued for the next checkpoint.
 
-    - **Coverage first.** If this pass left out a lens that normal selection would have picked, or you can't tell, recommend **Continue with normal selection** and name the missing lens, whatever the verdict. This is a recommendation, not a gate.
-    - Otherwise recommend **Converge** when aggregate `verdict == APPROVE`, no lens is `FAILED`, no further folds are pending, no `register-match` was invalidated this pass without receiving a fresh disposition, and **no `AR-<n>` remains in `proposed` or `reopened` state** (the accounting table's Converge predicate, step 12).
+    - **Coverage first.** If this pass left out a lens that normal selection would have picked, or you can't tell, recommend **Continue with normal selection** and name the missing lens when you know it, whatever the verdict. This is a recommendation, not a gate.
+    - Otherwise recommend **Converge** when aggregate `verdict == APPROVE`, no lens is `FAILED`, no further folds are pending, no `register-match` was invalidated this pass without receiving a fresh disposition, **no `AR-<n>` remains in `proposed` or `reopened` state** (the accounting table's Converge predicate, step 12), and nothing else this skill says blocks Converge is open (a deferred `needs_human` question, for example).
     - Recommend **Continue** otherwise. Never auto-decide convergence.
 
     **Loop economy.** The checkpoint is where the playbook's moves are offered when they fit: see [Loop economy](#loop-economy--moves-the-editor-may-recommend). None auto-applies.
@@ -858,7 +858,7 @@ Three moves that have made loops converge faster and cheaper, learned from six m
 **1. Lens skip (both skills).** A lens that keeps approving is probably done. You may suggest letting it sit out a pass or two with the existing `--lenses` flag:
 1. Only after that lens has approved on two consecutive passes in which it ran.
 2. Ask the human first and get a clear yes. Never skip on your own, and silence isn't a yes.
-3. Before every narrowed pass, look at what has changed since that lens last approved. If any change touches that lens's area, or you can't tell, run normal selection instead.
+3. Before every narrowed pass, look at what has changed since that lens last approved. If any change touches that lens's area, or you can't tell, run normal selection instead. Otherwise `--lenses` is normal selection for the upcoming pass minus only the agreed lens, never last pass's list reused.
 4. Run a normal-selection pass before you recommend Converge. The human's checkpoint choices are unchanged.
 
 *Why:* in 11 loops where a lens approved twice in a row, it never raised an incorporated HIGH/MEDIUM afterwards. It helps ordinary loops finish; on giant loops no lens approves twice.
@@ -875,7 +875,7 @@ The confirmation card shows the draft and the reference so the human can judge t
 
 > Size note: this pass reviewed `<N>` lines. Loops this size run 6+ passes about twice as often. I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`, or continue as usual.
 
-Once per review is enough: record `Size advisory: <reviewed> reviewed lines > 3,000` in the pass block so later checkpoints know it was given. In loop mode, hand back instead of auto-continuing so the human sees it. If the human stops to split, say so in the log. Splitting is their call; the skill never cuts the branch.
+Once per review is enough: record `Size advisory: <reviewed> reviewed lines > 3,000` in the pass block so later checkpoints know it was given. The summary's recommendation should agree with the note: split, otherwise the ordinary recommendation. In loop mode, hand back instead of auto-continuing so the human sees it. If the human stops to split, say so in the log. Splitting is their call; the skill never cuts the branch.
 
 Worked examples: `examples/merge/07-follow-up-accepted-risk/` and `examples/merge/08-size-note/`.
 

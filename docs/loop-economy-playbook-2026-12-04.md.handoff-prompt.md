@@ -1,5 +1,7 @@
 # Handoff: Loop Economy Playbook (2.7.0) — implement Phase 0
 
+> **Historical.** This was the implementation brief for Phase 0, which is complete. Its "Current step" and "First action" describe work already done; see the plan for the final status, including the pre-merge trim.
+
 ## Summary
 Write three "loop economy" moves into the trinity loop skills, built almost entirely on existing machinery: (1) **accepted-risk with a follow-up** in iterate-review: a deferral is an ordinary `accepted-risk (AR-<n>, follow-up <ref>)` whose disposition also carries a drafted follow-up card body (title, repro, XS/S scope) and a reference, shown on the existing confirmation card for the human to judge (no enforcement, no new state); (2) a **size note** in iterate-review: the first line of the first checkpoint whose pass reviewed >3,000 lines, recommending a split (existing Abort + `/create-plan`), halting loop mode; (3) **lens-skip guidance**: a four-principle playbook paragraph in both skills (suggest `--lenses` minus a twice-approved lens, ask first, check changes since its last approval before every narrowed pass, normal selection before recommending Converge). **No runner changes, no new card types, no schema change.** Target: 2.7.0.
 

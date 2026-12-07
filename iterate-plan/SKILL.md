@@ -1133,13 +1133,15 @@ performed by the runner, deterministically.
 
     - **Coverage first.** If this pass left out a lens that normal selection
       would have picked, or you can't tell, recommend **Continue with normal
-      selection** and name the missing lens, whatever the verdict. This is a
+      selection** and name the missing lens when you know it, whatever the
+      verdict. This is a
       recommendation, not a gate.
     - Otherwise recommend **Converge** when aggregate `verdict == APPROVE`,
-      no lens is `FAILED`, the editor has no further changes pending, and
+      no lens is `FAILED`, the editor has no further changes pending,
       **no `AR-<n>` remains in `proposed` or `reopened` state** (step 8's
-      accounting table). One APPROVE + no-further-changes + no open
-      accepted-risk item is enough.
+      accounting table), and nothing else this skill says blocks Converge
+      is open (a deferred `needs_human` question or an invalidated
+      register match, for example).
     - Recommend **Continue** otherwise. Never auto-decide convergence.
 
     **Loop economy.** The checkpoint is where the playbook's one move for
@@ -1421,7 +1423,9 @@ letting it sit out a pass or two with the existing `--lenses` flag:
    silence isn't a yes.
 3. Before every narrowed pass, look at what has changed since that lens
    last approved. If any change touches that lens's area, or you can't
-   tell, run normal selection instead.
+   tell, run normal selection instead. Otherwise `--lenses` is normal
+   selection for the upcoming pass minus only the agreed lens, never last
+   pass's list reused.
 4. Run a normal-selection pass before you recommend Converge. The human's
    checkpoint choices are unchanged.
 
@@ -1490,8 +1494,8 @@ giant loops no lens approves twice.
   passes without prompting, but it is *not silent* — every pass appends its
   HISTORICAL block, and the loop always halts and returns to the human at
   APPROVE or any guardrail (step 10). Loop mode automates `Continue` only.
-- Skill never decides convergence. Suggests when verdict=APPROVE +
-  the editor reports no further changes; human always confirms. **Loop mode never
+- Skill never decides convergence. Suggests it only when step 10's
+  Converge recommendation holds; human always confirms. **Loop mode never
   auto-converges** — it stops at APPROVE and presents the Converge decision.
 - Fan-out is one Codex call per selected lens; the editor merges (semantic dedupe,
   worst-of verdict, lens attribution). A selected lens that fails after one

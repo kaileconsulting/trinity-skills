@@ -58,11 +58,12 @@ the new task's link in pass 6's log, and the confirmation card shows it:
 
 > **AR-3** · HIGH · `reports/export.ts:96` — exports over ~100k rows time out (introduced by pass 4)
 > Rationale: export limit for <2% of orgs, date-range workaround; PF-blast / PF-shipbar logged-as-accepted.
-> Follow-up: S: stream large exports in index order instead of sorting in memory · reference: https://app.asana.com/0/0/1207731
+> Follow-up: S: stream large exports in index order instead of sorting in memory · repro: export any report matching >100k rows; request returns 504 after 30s · reference: https://app.asana.com/0/0/1207731
 > 1. **Confirm, this review only** (Recommended)
 > 2. Confirm + add to register
 > 3. Reject (reopens; fix it in this loop)
 > 4. Defer (stays proposed; Converge stays blocked)
+> *Or type anything to discuss.*
 
 The human confirms, and the editor can now recommend Converge. If no
 reference had been supplied, the card would show `TBD`, and confirming

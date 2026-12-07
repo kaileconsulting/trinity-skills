@@ -379,6 +379,21 @@ def test_parity() -> None:
     record("parity: weakened lens-skip fallback conditions -> gap",
            rc == 1 and re.search(r"PARITY GAP\s+economy-lens-skip-p3", out) is not None)
 
+    # The size note is iterate-review only: its current checkpoint paragraph
+    # copied into iterate-plan must be caught (pass-20 finding 5).
+    def copier(skill):
+        norm, lines = real_load(skill)
+        if skill == "iterate-plan":
+            rnorm, _ = real_load("iterate-review")
+            i = rnorm.index("size note. when this pass reviewed")
+            norm += " " + rnorm[i:i + 200]
+        return norm, lines
+    cp.load = copier
+    rc, out = loud(cp.main, [])
+    cp.load = real_load
+    record("parity: current size-note text copied into iterate-plan -> forbidden",
+           rc == 1 and re.search(r"PRESENT\s+size-note-iterate-review-only", out) is not None)
+
     # The coverage-first bullet must sit inside the checkpoint step, before
     # the Converge bullet: swap the two (wording intact) and expect a gap.
     def swapper(skill_name):

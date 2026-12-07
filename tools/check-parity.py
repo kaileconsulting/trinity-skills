@@ -247,7 +247,8 @@ RULES: list[tuple[str, str, list[str] | dict[str, list[str]]]] = [
     ("economy-lens-skip-p2", "lens skip: ask first, get a clear yes",
      [r"ask the human first and get a clear yes\. never skip on your own, and silence isn't a yes"]),
     ("economy-lens-skip-p3", "lens skip: check what changed; when unsure, normal selection",
-     [r"before every narrowed pass, look at what has changed since that lens last approved\. if any change touches that lens's area, or you can't tell, run normal selection instead"]),
+     [r"before every narrowed pass, look at what has changed since that lens last approved\. if any change touches that lens's area, or you can't tell, run normal selection instead",
+      r"normal selection for the upcoming pass minus only the agreed lens, never last pass's list reused"]),
     ("economy-lens-skip-p4", "lens skip: a normal-selection pass before recommending Converge",
      [r"run a normal-selection pass before you recommend converge\. the human's checkpoint choices are unchanged"]),
 
@@ -377,7 +378,8 @@ FORBIDDEN: list[tuple[str, str, dict[str, list[str]]]] = [
     ("follow-up-ar-iterate-review-only", "accepted risk with a follow-up is iterate-review only",
      {"iterate-plan": [r"follow-up <ref", r"follow-up card:"], "iterate-review": []}),
     ("size-note-iterate-review-only", "the size note and its loop halt are iterate-review only",
-     {"iterate-plan": [r"size advisory:", r"size note first, when due", r"split intent:"],
+     {"iterate-plan": [r"size advisory:", r"size note\. when this pass reviewed",
+                       r"size note \(iterate-review only", r"i recommend splitting into phases"],
       "iterate-review": []}),
 ]
 

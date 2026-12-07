@@ -21,7 +21,7 @@ The hand-back opens with the note, then continues as usual:
 
 > Size note: this pass reviewed `6703` lines. Loops this size run 6+ passes about twice as often. I recommend splitting into phases: choose **Abort** and start a phasing plan with `/create-plan`, or continue as usual.
 >
-> Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
+> Pass 1: REVISE across senior-dev, security, qa, 9 findings, 2 corrections. Recommendation: split (see the size note); otherwise Continue. Choose: (C)ontinue / (V)Converge / (A)bort / (L)oop.
 
 If the human aborts to split, the log says so (for example, "Aborted to
 split; first phase: the export pipeline"). If they continue, the review
@@ -52,6 +52,7 @@ is given once per review.
 
 | Wrong output | Why it's wrong |
 |---|---|
+| The summary line says a bare "Recommendation: Continue" under the split note | The summary agrees with the note: split, otherwise the ordinary recommendation |
 | A separate "split or continue" decision card | The note is a note. Split is the existing Abort |
 | Loop mode auto-continues past pass 3 in Case B | A checkpoint carrying the size note hands back |
 | A second note at pass 4 | Once per review is enough |

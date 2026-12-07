@@ -44,7 +44,9 @@ was about four times the length of its ideas. Before merge it was cut back
 to guidance: options and the experience behind them, for an agent trusted
 to handle the cases nobody listed. The four accepted risks confirmed during
 the review (AR-1 to AR-4) concerned rules the trim removed or behavior that
-predates this release. Log:
+predates this release. One further review pass on the trimmed text, told
+that edge-case rules were out of scope, returned nine small fixes
+(contradictions and stale leftovers from the trim), all folded. Log:
 `docs/reviews/code-review-branch-kyle-loop-economy-impl.md`.
 
 ## 2.6.2 — 2026-12-03 — reviewer model moved to gpt-6.2-sol
