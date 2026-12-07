@@ -1,12 +1,12 @@
 # Changelog
 
-## 2.7.0 — 2026-12-06 — loop economy playbook
+## 2.7.0 — 2026-12-07 — loop economy playbook
 
 Three moves for making review loops converge faster and cheaper, written
 into the skills as **recommendations the editor makes to you, never rules
 that apply themselves**. Each one reaches you through a decision point that
 already exists. There are no runner changes, no new card types and no
-schema bump. Plan: `docs/loop-economy-playbook-2026-12-04.md`.
+schema bump. Plan: `docs/archive/loop-economy-playbook-2026-12-04.md`.
 
 - **Lens skip (both skills), guidance only.** Once a lens has approved on
   two consecutive passes, the editor may suggest leaving it out for a pass
@@ -47,7 +47,7 @@ the review (AR-1 to AR-4) concerned rules the trim removed or behavior that
 predates this release. One further review pass on the trimmed text, told
 that edge-case rules were out of scope, returned nine small fixes
 (contradictions and stale leftovers from the trim), all folded. Log:
-`docs/reviews/code-review-branch-kyle-loop-economy-impl.md`.
+`docs/archive/code-review-branch-kyle-loop-economy-impl.md`.
 
 ## 2.6.2 — 2026-12-03 — reviewer model moved to gpt-6.2-sol
 

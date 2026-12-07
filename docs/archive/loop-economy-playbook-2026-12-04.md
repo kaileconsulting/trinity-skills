@@ -158,9 +158,9 @@ Extra prompts could slow loops in the opposite direction.
 ## Closeout
 
 - [x] CHANGELOG 2.7.0 dated; README updated.
-- [ ] Update memory (`reviewer-model-ab`, `codex-quota`, `trinity-expansion`): 2.7.0 shipped, playbook location.
-- [ ] Move plan to archive: `git mv docs/loop-economy-playbook-2026-12-04.md docs/archive/`.
-- [ ] Final commit with a "shipped" message referencing this plan.
+- [x] Update memory (`reviewer-model-ab`, `codex-quota`, `trinity-expansion`): 2.7.0 shipped, playbook location.
+- [x] Move plan to archive: `git mv docs/loop-economy-playbook-2026-12-04.md docs/archive/` (with its handoff and the review log, 2026-12-07).
+- [x] Final commit with a "shipped" message referencing this plan.
 
 ## References
 
@@ -191,7 +191,7 @@ where each phase stands in the review lifecycle.
 
 | Phase | Iterate-review | Status | Last pass | Pass log |
 |-------|----------------|--------|-----------|----------|
-| Phase 0 | YES | reviewed (converged by human override over REVISE at pass 19; AR-1–4 confirmed) | 19 (2026-12-06) | [`docs/reviews/code-review-branch-kyle-loop-economy-impl.md`](reviews/code-review-branch-kyle-loop-economy-impl.md) |
+| Phase 0 | YES | reviewed (converged by human override over REVISE at pass 19; AR-1–4 confirmed) | 19 (2026-12-06) | [`code-review-branch-kyle-loop-economy-impl.md`](code-review-branch-kyle-loop-economy-impl.md) (archived beside this plan) |
 | Phase 1 | NO | not started | — | — |
 
 ## Pre-flight review pass (the editor, YYYY-MM-DD) [HISTORICAL]

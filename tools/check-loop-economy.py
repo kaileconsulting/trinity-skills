@@ -11,7 +11,7 @@ checks that their worked examples exist.
 Like check-parity, it's a drift alarm, not a proof: it checks that each rule
 is stated, not that it's stated correctly.
 
-Plan: docs/loop-economy-playbook-2026-12-04.md (Phase 0).
+Plan: docs/archive/loop-economy-playbook-2026-12-04.md (Phase 0).
 
 Usage:
     tools/check-loop-economy.py
